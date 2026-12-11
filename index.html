@@ -791,7 +791,7 @@ async function speak(text, voice = 0) {
   if (!text) return;
   stopSpeak();
   if (S.settings.naturalVoice) {
-    const url = await Promise.race([ttsFetch(text, voice), new Promise(r => setTimeout(() => r(null), 20000))]);
+    const url = await Promise.race([ttsFetch(text, voice), new Promise(r => setTimeout(() => r(null), 3500))]);
     if (url) {
       const ok = await new Promise(res => {
         const p = TTS.player; let done = false;
@@ -973,7 +973,8 @@ function ring(frac, num, sub) {
   $('#ringNum').textContent = num; $('#ringSub').textContent = sub || '';
 }
 function waitButton(map) {
-  return new Promise(res => Object.entries(map).forEach(([id, val]) => $(id).onclick = () => res(val)));
+  const t0 = Date.now();
+  return new Promise(res => Object.entries(map).forEach(([id, val]) => $(id).onclick = () => { if (Date.now() - t0 < 700) return; res(val); }));
 }
 
 let SESSION = null;
@@ -983,7 +984,7 @@ async function runSession(list, mode, limitSec = 0) {
   list = list.slice();
   assignPanel(list);
   SESSION = { list, mode, results: [], quit: false, end: limitSec ? 0 : null, limitSec };
-  ttsPrefetch(list[0]);
+  list.slice(0, 3).forEach(ttsPrefetch);
   show('vStage'); $('#vStage').classList.remove('hidden');
   $('#stTitle').textContent = mode === 'mock' ? '모의면접' : '질문 연습';
   $('#stCount').classList.toggle('hidden', mode !== 'mock');
@@ -1007,7 +1008,7 @@ async function runSession(list, mode, limitSec = 0) {
     if (SESSION.end && Date.now() > SESSION.end) { toast('면접 시간이 끝났어요.'); break; }
     $('#stCount').textContent = `${i + 1}/${list.length}`;
     $('#stProg').style.width = (i / list.length * 100) + '%';
-    ttsPrefetch(list[i + 1]);
+    ttsPrefetch(list[i + 1]); ttsPrefetch(list[i + 2]);
     const res = await askOne(list[i], useCam);
     if (res === 'quit') {
       const last = SESSION.results[SESSION.results.length - 1];
@@ -1058,7 +1059,14 @@ async function askOne(q, useCam) {
   // 2) 질문 읽기
   $('#stQ').textContent = q.q; $('#stQ').classList.toggle('blur', hide);
   $('#stStatus').textContent = q.custom ? '질문을 받았어요' : `${who.name}가 묻습니다`; ring(0, '', '');
-  const say = async () => { showPanel(q._v || 0, true); await speak(q.q, q._v || 0); showPanel(q.custom ? -1 : (q._v || 0), false); };
+  const say = async () => {
+    $('#bReplay').disabled = true; $('#bDone').disabled = true;
+    const st0 = $('#stStatus').textContent; $('#stStatus').textContent = `${who.name}가 질문을 준비하고 있어요…`;
+    showPanel(q._v || 0, true);
+    const pre = speak(q.q, q._v || 0); setTimeout(() => { if ($('#stStatus').textContent.includes('준비하고')) $('#stStatus').textContent = st0; }, 900);
+    await pre;
+    showPanel(q.custom ? -1 : (q._v || 0), false); $('#bReplay').disabled = false;
+  };
   $('#bReplay').onclick = say;
   if (!q.custom) await say();
   // 키워드 카드가 있으면 살짝 보여 주기 (눌러야 보임)
