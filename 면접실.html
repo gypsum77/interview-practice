@@ -32,6 +32,37 @@
   .cambtn{display:flex;gap:6px;padding:6px 8px 9px}
   .cambtn button{flex:1;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 4px;font:600 11.5px Pretendard,sans-serif;cursor:pointer}
   .cambtn button:hover{background:rgba(255,255,255,.16)}
+  .qbox{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(660px,calc(100% - 520px));min-width:420px;background:rgba(11,16,32,.74);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px 14px;transition:opacity .4s}
+  .qtop{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .qtop #qWho{color:#9db1ff}.qtop .muted{margin-left:auto;color:#aab3c8;font-weight:600}
+  .tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(157,177,255,.16);color:#c9d4ff;border:1px solid rgba(157,177,255,.3)}
+  .qtext{font-size:18px;font-weight:700;line-height:1.5;margin:8px 0 10px;letter-spacing:-.02em}
+  .qrow{display:flex;align-items:center;gap:12px}
+  .tbar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.tbar i{display:block;height:100%;width:0;background:#9db1ff;transition:width .1s linear}
+  #tNum{font-variant-numeric:tabular-nums;font-weight:700;min-width:40px;text-align:right}
+  #qDone{border:0;border-radius:10px;padding:9px 16px;font:700 14px Pretendard,sans-serif;background:#fff;color:#111a3d;cursor:pointer}
+  #qDone:disabled{opacity:.35;cursor:default}
+  .qstate{font-size:12.5px;color:#c8cfe0;margin-top:8px;min-height:18px}
+  .qlive{font-size:12.5px;color:#8f9ab3;margin-top:2px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opt{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#c8cfe0;margin:-6px 0 16px;cursor:pointer}
+  .opt input{width:16px;height:16px;accent-color:#9db1ff}
+  .res{position:fixed;inset:0;background:rgba(7,10,22,.72);backdrop-filter:blur(6px);display:flex;justify-content:center;overflow:auto;transition:opacity .5s}
+  .rin{width:min(760px,calc(100% - 40px));margin:40px 0;background:#fff;color:#1d2939;border-radius:20px;padding:26px 26px 20px;height:max-content}
+  .rin h1{margin:0;font-size:24px;letter-spacing:-.03em}.rin>p{color:#667085;margin:6px 0 16px}
+  .ritem{border:1px solid #eaecf0;border-radius:14px;padding:14px 16px;margin-bottom:10px}
+  .rhead{display:flex;align-items:center;gap:8px;font-size:12.5px}.rhead .tag{background:#eef2ff;color:#2f54eb;border-color:#d6defe}
+  .rhead .muted{color:#667085}.rhead .sc{margin-left:auto;font-size:16px;color:#2f54eb}
+  .rq{font-weight:700;margin:8px 0 4px;line-height:1.5}.ra{font-size:13.5px;color:#475467;line-height:1.6}
+  .rai{margin-top:10px;padding:12px 14px;border-radius:12px;background:#f8f9fc;font-size:13.5px;line-height:1.6}
+  .rai .one{font-weight:700;color:#1d2939;margin-bottom:6px}.rai ul{margin:4px 0 8px;padding-left:18px}.rai b.warn{color:#c4320a}
+  .rai.err{background:#fef3f2;color:#b42318}
+  .rai details summary{cursor:pointer;font-weight:700;color:#2f54eb}
+  .retry{margin-left:6px;border:1px solid #fda29b;background:#fff;color:#b42318;border-radius:8px;padding:3px 10px;font:700 12.5px Pretendard,sans-serif;cursor:pointer}
+  .rbtn{display:flex;gap:8px;margin-top:14px}
+  .rbtn a,.rbtn button{flex:1;text-align:center;border-radius:12px;padding:13px;font:700 15px Pretendard,sans-serif;text-decoration:none;cursor:pointer;border:1px solid #d0d5dd;background:#fff;color:#1d2939}
+  .rbtn a{background:#2f54eb;border-color:#2f54eb;color:#fff}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid #c9d4ff;border-top-color:#2f54eb;border-radius:50%;animation:sp .8s linear infinite;margin-right:7px;vertical-align:-1px}
+  @keyframes sp{to{transform:rotate(360deg)}}
   .fade{position:fixed;inset:0;background:#000;pointer-events:none;transition:opacity 1.2s}
   .hidden{opacity:0;pointer-events:none}
 </style>
@@ -53,6 +84,7 @@
     <h1 id="mTitle">김포외고 개별 면접</h1>
     <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
     <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
+    <label class="opt"><input type="checkbox" id="followOn" checked> 답을 듣고 꼬리질문 하기 (꼬리질문 답은 45초, 전체 시간과 따로)</label>
     <button class="go" id="enter">면접실 입장</button>
   </div>
   <div class="cam hidden" id="camBox">
@@ -60,15 +92,29 @@
     <div class="camst"><i id="camDot"></i><span id="camTxt">카메라 준비 중</span></div>
     <div class="cambtn"><button id="btnRecenter">정면 다시 맞추기</button><button id="btnMode">마우스로 보기</button></div>
   </div>
+  <div class="qbox hidden" id="qbox">
+    <div class="qtop"><span id="qWho"></span><span class="tag" id="qType"></span><span class="muted" id="qNum"></span></div>
+    <div class="qtext" id="qText"></div>
+    <div class="qrow"><div class="tbar"><i id="tFill"></i></div><span id="tNum"></span><button id="qDone" disabled>답변 마치기</button></div>
+    <div class="qstate" id="qState"></div>
+    <div class="qlive" id="qLive"></div>
+  </div>
   <div class="hint hidden" id="hint">마우스를 움직이거나 고개를 살짝 돌려 면접관을 바라보세요</div>
 </div>
 <div class="fade" id="fade" style="opacity:0"></div>
+<div class="res hidden" id="result"><div class="rin">
+  <h1>면접이 끝났어요</h1><p id="rSub"></p>
+  <div id="rList"></div>
+  <div class="rbtn"><a href="index.html#rec">앱 '기록'에서 보기</a><button id="rAgain">새 질문으로 다시 입장</button></div>
+</div></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------- 기본 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -140,8 +186,39 @@ const M = {
   door: new THREE.MeshStandardMaterial({ color: '#7a5233', roughness: .5 }),
   light: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 2.2 })
 };
+/* 실사 재질 (Poly Haven, CC0). 무늬 크기를 실제 m 단위로 맞추려고 상자마다 UV를 늘린다 */
+const TL = new THREE.TextureLoader(), ENV = 'models/env/';
+function pbr(name, tile, opt = {}, useMap = true) {
+  const ld = (k, srgb) => { const t = TL.load(ENV + name + '_' + k + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const m = new THREE.MeshStandardMaterial(Object.assign({ normalMap: ld('nor'), roughnessMap: ld('rough'), roughness: 1 }, useMap ? { map: ld('diff', 1) } : {}, opt));
+  m.userData.tile = tile; return m;
+}
+Object.assign(M, {
+  floor: pbr('laminate_floor_02', 1.8, { roughness: .9 }),
+  wall: pbr('grey_plaster_02', 2.2, { color: '#f3efe7', normalScale: new THREE.Vector2(.35, .35) }, false),
+  wainscot: pbr('oak_veneer_01', 1.4, { color: '#d9c3a5' }),
+  ceiling: (() => { const t = canvasTex(512, 512, (g, w, hh) => {
+      g.fillStyle = '#f2f1ec'; g.fillRect(0, 0, w, hh);
+      for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(90,85,75,${Math.random() * .16})`; g.fillRect(Math.random() * w, Math.random() * hh, 1.4, 1.4); }
+      g.fillStyle = '#c9c7c0'; g.fillRect(0, 0, w, 5); g.fillRect(0, 0, 5, hh);
+    }); const m = new THREE.MeshStandardMaterial({ map: t, roughness: .95 }); m.userData.tile = .6; return m; })(),
+  desk: pbr('american_walnut_veneer', 1.2, { roughness: .8, color: '#8d5f3e' }),
+  door: pbr('oak_veneer_01', 1.2, { color: '#b38a62' }),
+  frame: new THREE.MeshStandardMaterial({ color: '#cfd2d6', roughness: .35, metalness: .55 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: .08, roughness: .02, metalness: 0, depthWrite: false }),
+  hallFloor: pbr('terrazzo_tiles', 1.4, { roughness: .9 })
+});
+M.wall.userData.tile = 2.2;
+/** 상자 UV를 실제 크기 ÷ 무늬 크기로 늘림 (면 순서: +x,-x,+y,-y,+z,-z) */
+function worldUV(geo, w, h, d, tile) {
+  const uv = geo.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / tile, uv.getY(i) * dims[f][1] / tile); }
+  uv.needsUpdate = true; return geo;
+}
+const planeUV = (geo, w, h, tile) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * h / tile); return geo; };
 const box = (w, h, d, mat, x, y, z, shadow = true) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+  const geo = new THREE.BoxGeometry(w, h, d); if (mat.userData && mat.userData.tile) worldUV(geo, w, h, d, mat.userData.tile);
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
   m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m;
 };
 const rbox = (w, h, d, r, mat, x, y, z) => {
@@ -151,27 +228,44 @@ const rbox = (w, h, d, r, mat, x, y, z) => {
 
 /* ---------- 방: 가로 8m(x), 세로 9m(z), 높이 3m. 면접관은 z=-3 쪽, 학생 의자는 z=+0.6 ---------- */
 const W = 8, D = 9, H = 3;
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+const floor = new THREE.Mesh(planeUV(new THREE.PlaneGeometry(W, D), W, D, M.floor.userData.tile), M.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const ceil = new THREE.Mesh(planeUV(new THREE.PlaneGeometry(W, D), W, D, M.ceiling.userData.tile), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
 function wall(w, x, z, ry) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), M.wall); m.position.y = H / 2; m.receiveShadow = true; g.add(m);
-  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, .9, .03), M.wainscot); wb.position.set(0, .45, .015); wb.receiveShadow = true; g.add(wb);
+  const m = new THREE.Mesh(planeUV(new THREE.PlaneGeometry(w, H), w, H, M.wall.userData.tile), M.wall); m.position.y = H / 2; m.receiveShadow = true; g.add(m);
+  const wb = new THREE.Mesh(worldUV(new THREE.BoxGeometry(w, .9, .03), w, .9, .03, M.wainscot.userData.tile), M.wainscot);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w, .08, .045), new THREE.MeshStandardMaterial({ color: '#5a4a3c', roughness: .6 })); base.position.set(0, .04, .03); g.add(base); wb.position.set(0, .45, .015); wb.receiveShadow = true; g.add(wb);
   const rail = new THREE.Mesh(new THREE.BoxGeometry(w, .05, .05), M.frame); rail.position.set(0, .92, .03); g.add(rail);
   return g;
 }
 wall(W, 0, -D / 2, 0);              // 앞벽 (면접관 뒤)
 wall(D, -W / 2, 0, Math.PI / 2);    // 왼벽
-const right = wall(D, W / 2, 0, -Math.PI / 2); // 오른벽 (창문)
+// 오른벽: 창문 자리를 비워 두고 조각으로 쌓는다 (창 3개: z 중심 -3, -0.6, 1.8 / 폭 1.8 / 높이 1.1~2.6)
+const winZ = [-3, -.6, 1.8], wx = W / 2 + .06;
+box(.12, 1.1, D, M.wall, wx, .55, 0, false);
+box(.12, H - 2.6, D, M.wall, wx, (H + 2.6) / 2, 0, false);
+{ const edges = [-D / 2, ...winZ.flatMap(z => [z - .9, z + .9]), D / 2];
+  for (let k = 0; k < edges.length; k += 2) { const a = edges[k], b = edges[k + 1]; if (b - a > .01) box(.12, 1.5, b - a, M.wall, wx, 1.85, (a + b) / 2, false); } }
+box(.03, .9, D, M.wainscot, W / 2 - .015, .45, 0, false);
+box(.045, .05, D, M.frame, W / 2 - .03, .92, 0, false);
+box(.045, .08, D, new THREE.MeshStandardMaterial({ color: '#5a4a3c', roughness: .6 }), W / 2 - .03, .04, 0, false);
 
 // 창문: 오른벽에 큰 창 3개
-for (let i = -1; i <= 1; i++) {
-  const z = i * 2.4 - .6;
-  box(.06, 1.5, 1.9, M.frame, W / 2 - .03, 1.85, z, false);
+for (const z of winZ) {
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), M.glass); pane.position.set(W / 2 - .07, 1.85, z); pane.rotation.y = -Math.PI / 2; scene.add(pane);
   box(.08, 1.4, .05, M.frame, W / 2 - .08, 1.85, z, false);
   box(.2, .05, 2.0, M.frame, W / 2 - .1, 1.08, z, false);
+  box(.06, .06, 1.9, M.frame, W / 2 - .05, 2.57, z, false); box(.06, .06, 1.9, M.frame, W / 2 - .05, 1.13, z, false);
+  for (const s of [-1, 1]) box(.06, 1.5, .06, M.frame, W / 2 - .05, 1.85, z + s * .93, false);
+  // 블라인드 (위쪽 1/3쯤 내려 둠)
+  const slatM = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: .6, side: THREE.DoubleSide });
+  box(.06, .05, 1.84, slatM, W / 2 - .14, 2.6, z, false);
+  for (let k = 0; k < 13; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.06, .004, 1.8), slatM); s.rotation.z = .4; s.position.set(W / 2 - .14, 2.55 - k * .04, z); s.castShadow = true; scene.add(s); }
 }
+// 창밖: 학교 마당 사진(360°)을 배경으로
+const view360 = TL.load(ENV + 'school_quad_view_2k.jpg'); view360.mapping = THREE.EquirectangularReflectionMapping; view360.colorSpace = THREE.SRGBColorSpace;
+scene.background = view360; scene.backgroundRotation = new THREE.Euler(0, 1.2, 0); scene.backgroundIntensity = 1.05;
+new RGBELoader().load(ENV + 'school_quad_1k.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; scene.environmentIntensity = .45; scene.environmentRotation = new THREE.Euler(0, 1.2, 0); t.dispose(); });
 // 천장 조명 판
 for (const x of [-2, 0, 2]) for (const z of [-2.8, -.4, 2]) {
   const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .6), M.light); p.rotation.x = Math.PI / 2; p.position.set(x, H - .01, z); scene.add(p);
@@ -187,27 +281,40 @@ const banner = canvasTex(2048, 300, (g, w, h) => {
   g.fillText(text, w / 2, h / 2 + 4);
 });
 const bn = new THREE.Mesh(new THREE.PlaneGeometry(5.2, .76), new THREE.MeshStandardMaterial({ map: banner, roughness: .9 }));
-bn.position.set(0, 2.45, -D / 2 + .03); scene.add(bn);
+bn.position.set(0, 2.5, -D / 2 + .03); bn.scale.set(.92, .85, 1); scene.add(bn);
+// 칠판 + 분필 받침
+box(4.3, 1.1, .03, new THREE.MeshStandardMaterial({ color: '#1f3a2e', roughness: .92 }), 0, 1.5, -D / 2 + .02, false);
+box(4.4, .05, .05, M.frame, 0, 2.08, -D / 2 + .03, false); box(4.4, .04, .12, M.frame, 0, .93, -D / 2 + .06, false);
+for (const s of [-1, 1]) box(.05, 1.18, .05, M.frame, s * 2.18, 1.5, -D / 2 + .03, false);
 // 뒷벽: 문 구멍을 남기고 세 조각으로 (앞뒤 모두 보이게 두께 있는 상자)
 const doorX = 2.6, dL = doorX - .55, dR = doorX + .55, dH = 2.2;
 box(dL + W / 2, H, .1, M.wall, (-W / 2 + dL) / 2, H / 2, D / 2 + .05, false);
-box(W / 2 - dR, H, .1, M.wall, (dR + W / 2) / 2, H / 2, D / 2 + .05, false);
+box(W / 2 + .3 - dR, H, .1, M.wall, (dR + W / 2 + .3) / 2, H / 2, D / 2 + .05, false);   // 복도 벽과 겹치도록 조금 더 길게
 box(dR - dL, H - dH, .1, M.wall, doorX, (H + dH) / 2, D / 2 + .05, false);
 box(dL + W / 2, .9, .03, M.wainscot, (-W / 2 + dL) / 2, .45, D / 2 - .015, false);
 box(W / 2 - dR, .9, .03, M.wainscot, (dR + W / 2) / 2, .45, D / 2 - .015, false);
 // 문틀
-for (const s of [-1, 1]) box(.06, dH, .14, M.frame, doorX + s * .58, dH / 2, D / 2 + .05, false);
-box(1.22, .06, .14, M.frame, doorX, dH + .03, D / 2 + .05, false);
+const jamb = pbr('oak_veneer_01', 1.2, { color: '#8f6a48' });
+for (const s of [-1, 1]) box(.07, dH + .03, .16, jamb, doorX + s * .585, dH / 2, D / 2 + .05, false);
+box(1.24, .07, .16, jamb, doorX, dH + .035, D / 2 + .05, false);
 const doorPivot = new THREE.Group(); doorPivot.position.set(dL, 0, D / 2 + .05); scene.add(doorPivot);
 const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(dR - dL, dH, .05), M.door); doorLeaf.position.set((dR - dL) / 2, dH / 2, 0); doorLeaf.castShadow = true; doorPivot.add(doorLeaf);
-const knob = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), M.metal); knob.position.set(dR - dL - .1, 1.0, .05); doorPivot.add(knob);
-const knob2 = knob.clone(); knob2.position.z = -.05; doorPivot.add(knob2);
+doorLeaf.geometry = worldUV(new THREE.BoxGeometry(dR - dL, dH, .05), dR - dL, dH, .05, M.door.userData.tile);
+const dGlass = new THREE.MeshStandardMaterial({ color: '#3b464d', roughness: .08, metalness: .4 });
+for (const s of [-1, 1]) {
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(.36, .5), dGlass); gp.position.set((dR - dL) / 2, 1.6, s * .027); if (s < 0) gp.rotation.y = Math.PI; doorPivot.add(gp);
+  for (const [w, hh, px, py] of [[.42, .03, 0, .265], [.42, .03, 0, -.265], [.03, .56, .195, 0], [.03, .56, -.195, 0]]) { const fr = new THREE.Mesh(new THREE.BoxGeometry(w, hh, .012), M.metal); fr.position.set((dR - dL) / 2 + px, 1.6 + py, s * .03); doorPivot.add(fr); }
+  const rose = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .012, 20), M.metal); rose.rotation.x = Math.PI / 2; rose.position.set(dR - dL - .09, 1.0, s * .032); doorPivot.add(rose);
+  const lever = new THREE.Mesh(new THREE.CapsuleGeometry(.011, .11, 4, 10), M.metal); lever.rotation.z = Math.PI / 2; lever.position.set(dR - dL - .14, 1.0, s * .06); doorPivot.add(lever);
+}
 // 문밖 복도 (문을 열면 보이는 밝은 공간)
 // 복도 (문 밖): 바닥·양벽·천장·조명
-const hallM = new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: .9 });
-box(3, .02, 3.4, new THREE.MeshStandardMaterial({ color: '#c9c5bc', roughness: .6 }), doorX, -.01, D / 2 + 1.8, false);
-box(.1, H, 3.4, hallM, doorX - 1.5, H / 2, D / 2 + 1.8, false);
-box(.1, H, 3.4, hallM, doorX + 1.5, H / 2, D / 2 + 1.8, false);
+const hallM = M.wall;
+box(3, .02, 3.4, M.hallFloor, doorX, -.01, D / 2 + 1.8, false);
+for (const s of [-1, 1]) box(.02, .9, 3.4, M.wainscot, doorX + s * 1.44, .45, D / 2 + 1.8, false);
+box(1.2, .02, .4, M.light, doorX, H - .03, D / 2 + 1.8, false);
+box(.1, H, 3.5, hallM, doorX - 1.5, H / 2, D / 2 + 1.75, false);
+box(.1, H, 3.5, hallM, doorX + 1.5, H / 2, D / 2 + 1.75, false);
 box(3, .05, 3.4, hallM, doorX, H, D / 2 + 1.8, false);
 box(3, H, .1, hallM, doorX, H / 2, D / 2 + 3.5, false);
 const hl = new THREE.PointLight('#fff3e0', 5, 6, 2); hl.position.set(doorX, 2.6, D / 2 + 1.6); scene.add(hl);
@@ -220,6 +327,21 @@ const clockTex = canvasTex(256, 256, (g, w) => {
   g.lineCap = 'round'; g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 60); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(185, 150); g.stroke();
 });
 const clk = new THREE.Mesh(new THREE.CircleGeometry(.22, 40), new THREE.MeshStandardMaterial({ map: clockTex })); clk.position.set(-W / 2 + .02, 2.35, -1); clk.rotation.y = Math.PI / 2; scene.add(clk);
+const gltf = new GLTFLoader();
+/** 모델을 원하는 높이(h)로 맞춰 바닥(또는 y)에 놓기 */
+function placeModel(o, h, x, y, z, ry = 0) {
+  const b = new THREE.Box3().setFromObject(o), s = h / (b.max.y - b.min.y); o.scale.setScalar(s);
+  const b2 = new THREE.Box3().setFromObject(o); o.position.set(x - (b2.min.x + b2.max.x) / 2, y - b2.min.y, z - (b2.min.z + b2.max.z) / 2); o.rotation.y = ry;
+  o.traverse(c => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; } }); scene.add(o); return o;
+}
+gltf.load(ENV + 'wall_clock/wall_clock.gltf', g => {
+  const o = g.scene, b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3());
+  const thin = sz.x < sz.z ? 'x' : 'z';                 // 얇은 쪽이 시계 앞뒤
+  if (thin === 'z') o.rotation.y = Math.PI / 2;
+  const w = new THREE.Group(); w.add(o); const s = .36 / Math.max(sz.y, Math.max(sz.x, sz.z)); w.scale.setScalar(s);
+  const b2 = new THREE.Box3().setFromObject(w); w.position.set(-W / 2 + .01 - b2.min.x, 2.35 - (b2.min.y + b2.max.y) / 2, -1 - (b2.min.z + b2.max.z) / 2);
+  scene.add(w); clk.visible = false;
+}, undefined, () => {});
 // 화분
 function plant(x, z) {
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(.22, .17, .45, 24), new THREE.MeshStandardMaterial({ color: '#e8e4dc', roughness: .7 })); pot.position.set(x, .225, z); pot.castShadow = true; scene.add(pot);
@@ -230,11 +352,11 @@ function plant(x, z) {
     l.rotation.set(Math.random(), a, Math.random() * .8); l.castShadow = true; scene.add(l);
   }
 }
-plant(-3.3, -3.8); plant(3.4, -3.8);
+gltf.load(ENV + 'potted_plant_02/potted_plant_02.gltf', g => { placeModel(g.scene, 1.25, -3.3, 0, -3.7); placeModel(g.scene.clone(), 1.25, 3.3, 0, -3.7, 1.3); }, undefined, () => { plant(-3.3, -3.8); plant(3.4, -3.8); });
 
 /* ---------- 면접관 책상 (긴 책상 + 앞가림판 + 명패) ---------- */
 const deskZ = -2.4, deskY = .74;
-rbox(3.9, .05, .85, .01, M.desk, 0, deskY, deskZ);
+box(3.9, .05, .85, M.desk, 0, deskY, deskZ);
 box(3.9, .66, .03, M.cloth, 0, .4, deskZ + .41);           // 앞가림판
 for (const x of [-1.9, 1.9]) box(.05, .72, .8, M.desk, x, .36, deskZ);
 const seats = [-1.25, 0, 1.25];
@@ -423,10 +545,11 @@ window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };
    (내가 왼쪽으로 고개를 돌리면 화면도 왼쪽, 숙이면 아래) */
 const Head = {
   active: false, lm: null, base: null, first: [], stream: null, timer: null, lost: 0, mode: 'head',
-  async start() {
+  async start(given) {
     const box = $('#camBox'); box.classList.remove('hidden');
+    if (given === null) { this.state('off', '카메라가 없어 마우스로 봐요'); $('#btnMode').disabled = true; return; }
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+      this.stream = given || await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
     } catch (e) { this.state('off', '카메라를 쓸 수 없어 마우스로 봐요'); $('#btnMode').disabled = true; return; }
     const v = $('#camV'); v.srcObject = this.stream; await v.play();
     this.state('wait', '얼굴 인식 도구 불러오는 중…');
@@ -447,7 +570,7 @@ const Head = {
     if (!this.lm || v.readyState < 2) return;
     const r = this.lm.detectForVideo(v, performance.now());
     const L = r.faceLandmarks && r.faceLandmarks[0];
-    if (!L) { if (++this.lost > 8) { this.state('none', '얼굴이 안 보여요'); if (this.active) { view.ty *= .9; view.tp *= .9; } } return; }
+    if (!L) { window.onHeadSample && this.base && window.onHeadSample(null, null); if (++this.lost > 8) { this.state('none', '얼굴이 안 보여요'); if (this.active) { view.ty *= .9; view.tp *= .9; } } return; }
     this.lost = 0;
     const fw = Math.hypot(L[454].x - L[234].x, L[454].y - L[234].y) || .2;
     const fh = Math.hypot(L[152].x - L[10].x, L[152].y - L[10].y) || .25;
@@ -462,10 +585,11 @@ const Head = {
       }
       return;
     }
-    if (!this.active) return;
     const dz = (x, d) => Math.abs(x) < d ? 0 : x - Math.sign(x) * d;
     const yaw = Math.max(-.62, Math.min(.62, dz(ox - this.base[0], .025) * 2.6));
     const pitch = Math.max(-.22, Math.min(.22, -dz(oy - this.base[1], .02) * 1.8));
+    window.onHeadSample && window.onHeadSample(yaw, pitch);
+    if (!this.active) return;
     view.ty = yaw; view.tp = pitch;
     this.state('ok', '고개로 보는 중');
   },
@@ -519,7 +643,16 @@ function animateModel(p, i, t) {
 }
 
 const $ = s => document.querySelector(s);
-$('#enter').onclick = () => { Head.start(); enterRoom(); };   // 버튼을 누른 순간 카메라 허락을 받는다
+$('#enter').onclick = async () => {                          // 버튼을 누른 순간 카메라·마이크 허락을 받는다
+  if (!TOKEN) return (location.href = 'index.html');
+  $('#enter').disabled = true; $('#enter').textContent = '카메라·마이크 허락을 기다려요…';
+  try { audioCtx().resume(); } catch (e) {}
+  const vs = await openMedia();
+  if (!micStream) { $('#enter').disabled = false; $('#enter').textContent = '마이크를 허락한 뒤 다시 눌러 주세요'; return; }
+  Head.start(vs);
+  await enterRoom();
+  runInterview();
+};
 $('#btnRecenter').onclick = () => { Head.recenter(); view.ty = view.tp = 0; };
 $('#btnMode').onclick = () => {
   Head.mode = Head.mode === 'head' ? 'mouse' : 'head';
@@ -527,6 +660,287 @@ $('#btnMode').onclick = () => {
   $('#btnMode').textContent = Head.mode === 'head' ? '마우스로 보기' : '고개로 보기';
   Head.state(Head.lm ? 'ok' : 'off', Head.mode === 'head' ? '고개로 보는 중' : '마우스로 보는 중');
 };
+
+/* =====================================================================
+   실제 면접 진행: 질문 3개(생기부·자소서·사회 이슈) × 90초, 꼬리질문, AI 코멘트 저장
+   앱(index.html)에서 로그인한 정보(iv_token)를 그대로 쓴다.
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz6-QaJnUibCYWgvPPYjzzwmx3tokHInroBaAdZtNsemaUozBBZSaX6zdB3RWsT34un/exec';
+const TOKEN = localStorage.getItem('iv_token') || '';
+async function api(action, body = {}) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: TOKEN }, body)) });
+  const j = await res.json(); if (!j.ok) throw new Error(j.error || '서버 오류'); return j.data;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RULE = { n: 3, answer: 90, follow: 45, total: 270 };
+const PANEL = ['면접관 A', '면접관 B', '면접관 C'];
+const LINES = { hello: '안녕하세요. 자리에 앉으세요. 지금부터 면접을 시작하겠습니다.', bye: '수고하셨습니다. 이것으로 면접을 마치겠습니다.', ok: '네, 잘 들었습니다.' };
+const recentKey = 'iv_room_recent_' + TOKEN.split('.')[0];
+const R = { boot: null, qs: null, qsErr: null, results: [], useFollow: true, started: false };
+const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/* ---------- 목소리: 서버 음성 + 입 모양 맞추기 ---------- */
+let actx = null; const ttsCache = new Map();
+const audioCtx = () => actx || (actx = new (window.AudioContext || window.webkitAudioContext)());
+function ttsFetch(text, voice) {
+  const k = voice + '|' + text;
+  if (!ttsCache.has(k)) ttsCache.set(k, api('tts', { text, voice }).then(r => r.data).catch(() => { ttsCache.delete(k); return null; }));
+  return ttsCache.get(k);
+}
+function browserSay(text, voice) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = .95; u.pitch = [.85, .75, 1.1][voice] || .85;
+    const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang)); if (ko[0]) u.voice = ko[0];
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + text.length * 280); speechSynthesis.speak(u);
+  });
+}
+async function say(text, voice, waitMs = 6000) {
+  setSpeaker(voice);
+  const b64 = await Promise.race([ttsFetch(text, voice), sleep(waitMs).then(() => null)]);
+  if (b64) {
+    try {
+      const ctx = audioCtx(); await ctx.resume();
+      const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const buf = await ctx.decodeAudioData(u8.buffer);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(ctx.destination);
+      const arr = new Float32Array(an.fftSize); let playing = true;
+      const loop = () => { if (!playing) return; an.getFloatTimeDomainData(arr); let s = 0; for (const x of arr) s += x * x; window.mouthLevel = Math.min(1, Math.max(0, (Math.sqrt(s / arr.length) - .008) * 9)); requestAnimationFrame(loop); };
+      await new Promise(res => { src.onended = res; src.start(); loop(); });
+      playing = false; window.mouthLevel = null; setSpeaker(-1); return;
+    } catch (e) { window.mouthLevel = null; }
+  }
+  await browserSay(text, voice); setSpeaker(-1);
+}
+
+/* ---------- 마이크: 받아쓰기, 녹음, 소리 크기 ---------- */
+let micStream = null, micAn = null;
+async function openMedia() {
+  let s = null;
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: 640, height: 480, facingMode: 'user' } }); }
+  catch (e) { try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e2) { s = null; } }
+  if (!s) return null;
+  if (s.getAudioTracks().length) {
+    micStream = new MediaStream(s.getAudioTracks());
+    const ctx = audioCtx(); micAn = ctx.createAnalyser(); micAn.fftSize = 1024; ctx.createMediaStreamSource(micStream).connect(micAn);
+  }
+  return s.getVideoTracks().length ? new MediaStream(s.getVideoTracks()) : null;
+}
+function micLevel() {
+  if (!micAn) return -90; const a = new Float32Array(micAn.fftSize); micAn.getFloatTimeDomainData(a);
+  let s = 0; for (const x of a) s += x * x; return 20 * Math.log10(Math.sqrt(s / a.length) + 1e-8);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function makeRecognizer(onText) {
+  if (!SR) return null;
+  const r = new SR(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
+  let finalText = '', active = false;
+  r.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t.trim() + ' '; else it += t; } onText(finalText, it); };
+  r.onend = () => { if (active) { try { r.start(); } catch (e) {} } };
+  return { start() { finalText = ''; active = true; try { r.start(); } catch (e) {} }, async stop() { active = false; try { r.stop(); } catch (e) {} await sleep(700); return finalText.trim(); } };
+}
+function makeRecorder() {
+  if (!micStream || !window.MediaRecorder) return { stop: async () => null };
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(micStream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(500);
+  return { stop: () => new Promise(res => { rec.onstop = () => res(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); rec.stop(); }) };
+}
+function soundMetrics(levels, text, sec) {
+  const loud = levels.filter(l => l > -50), avg = loud.length ? loud.reduce((a, b) => a + b, 0) / loud.length : -60;
+  const chars = text.replace(/\s/g, '').length, fillers = (text.match(/(^|\s)(음+|어+|그+|저기|약간|뭔가|막|이제)(?=\s|$)/g) || []).length;
+  return { 목소리크기: Math.round(avg), 말한비율: levels.length ? Math.round(loud.length / levels.length * 100) : 0, 말속도: sec ? Math.round(chars / sec * 60) : 0, 군말: fillers };
+}
+/* 고개 방향 기록 (웹캠이 켜져 있을 때) */
+let GZ = null;
+window.onHeadSample = (yaw, pitch) => {
+  if (!GZ) return; GZ.n++;
+  if (yaw === null) { GZ.none++; return; }
+  if (Math.abs(yaw) < .5 && Math.abs(pitch) < .18) GZ.front++;
+  if (gazeTarget() === GZ.who) GZ.who_ok++;
+};
+
+/* ---------- 화면 ---------- */
+function setMission() {
+  const p = R.boot && R.boot.profile;
+  if (!TOKEN) {
+    $('#mTitle').textContent = '먼저 앱에서 로그인해 주세요';
+    $('#mDesc').innerHTML = '같은 브라우저에서 면접 앱에 로그인한 뒤 이 화면을 다시 열면, 내 생기부·자소서로 질문을 받아요.';
+    $('#enter').textContent = '면접 앱으로 가기'; $('#enter').onclick = () => location.href = 'index.html'; return;
+  }
+  if (p) {
+    $('#mTitle').textContent = `${p.school}${p.major ? ' ' + p.major : ''} 개별 면접`;
+    $('#where').textContent = `${p.school} · 입학 면접실`;
+    drawBanner(p.school);
+  }
+  $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요.';
+  $('#mQ').textContent = RULE.n; $('#mA').textContent = RULE.answer + '초'; $('#mT').textContent = fmt(RULE.total);
+  $('#clock').innerHTML = `면접 시간 <b>${fmt(RULE.total)}</b>`;
+}
+function drawBanner(school) {
+  const full = String(school).replace(/외고$/, '외국어고등학교').replace(/과고$/, '과학고등학교').replace(/국제고$/, '국제고등학교');
+  const now = new Date(), yr = now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0);
+  const c = banner.image, g = c.getContext('2d'), w = c.width, h = c.height;
+  g.fillStyle = '#16205a'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9a54a'; g.fillRect(0, h - 14, w, 6); g.fillRect(0, 8, w, 6);
+  const text = `${yr}학년도 ${full} 입학전형 면접`;
+  let size = 120; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`;
+  while (g.measureText(text).width > w * .9 && size > 40) { size -= 4; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`; }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4);
+  banner.needsUpdate = true;
+}
+
+/* ---------- 질문 준비: 서버가 새로 만든 3개, 실패하면 앱 질문 목록에서 ---------- */
+function loadQuestions() {
+  const recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
+  R.qs = null; R.qsErr = null;
+  R.qsP = api('roomQuestions', { avoid: recent }).then(d => {
+    const qs = (d.questions || []).filter(q => q && q.q).slice(0, RULE.n);
+    if (qs.length < RULE.n) throw new Error('질문이 모자라요');
+    localStorage.setItem(recentKey, JSON.stringify([...qs.map(q => q.q), ...recent].slice(0, 15)));
+    return qs;
+  }).catch(e => { R.qsErr = e.message; return fallbackQuestions(); }).then(qs => {
+    const v = [0, 1, 2].sort(() => Math.random() - .5);     // 면접관 A·B·C가 한 문항씩
+    qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
+    R.qs = qs; return qs;
+  });
+}
+function fallbackQuestions() {
+  const all = (R.boot && R.boot.questions) || [], pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const saeng = all.filter(q => q.source === '생기부 AI'), common = all.filter(q => q.source !== '생기부 AI');
+  const out = [];
+  const a = pick(saeng); if (a) out.push({ type: '생기부', q: a.q });
+  const b = pick(saeng.filter(q => q !== a)); if (b) out.push({ type: '자소서', q: b.q });
+  out.push({ type: '사회 이슈', q: '인공지능 번역이 발달한 시대에도 외국어를 직접 배워야 한다고 생각하나요? 그 까닭을 말씀해 주세요.' });
+  while (out.length < RULE.n) { const c = pick(common); out.unshift({ type: '공통', q: c ? c.q : '우리 학교에 지원한 동기를 말씀해 주세요.' }); }
+  return out.slice(0, RULE.n);
+}
+
+/* ---------- 한 문항: 질문 듣기 → 답하기 ---------- */
+function showQ(q, label) {
+  $('#qbox').classList.remove('hidden');
+  $('#qWho').textContent = PANEL[q._v]; $('#qType').textContent = q.type; $('#qNum').textContent = label;
+  $('#qText').textContent = q.q; $('#qLive').textContent = ''; $('#tFill').style.width = '0%'; $('#tNum').textContent = '';
+  $('#qDone').disabled = true; $('#qDone').textContent = '답변 마치기';
+}
+async function ask(q, label, limit, budgetLeft) {
+  showQ(q, label);
+  $('#qState').textContent = `${PANEL[q._v]}가 묻습니다`;
+  await say(q.q, q._v);
+  $('#qState').textContent = '답하는 중 · 다 말하면 [답변 마치기]';
+  const recog = makeRecognizer((f, it) => { $('#qLive').textContent = (f + it).slice(-80); });
+  recog && recog.start();
+  const rec = makeRecorder(), levels = [], t0 = Date.now();
+  GZ = { n: 0, front: 0, none: 0, who: q._v, who_ok: 0 };
+  let pressed = false; setTimeout(() => { $('#qDone').disabled = false; }, 1200);
+  $('#qDone').onclick = () => { pressed = true; };
+  while (!pressed) {
+    const sec = (Date.now() - t0) / 1000;
+    $('#tFill').style.width = Math.min(100, sec / limit * 100) + '%';
+    $('#tFill').style.background = limit - sec < 10 ? '#f04438' : '#9db1ff';
+    $('#tNum').textContent = fmt(limit - sec);
+    if (budgetLeft !== null) $('#clock').innerHTML = `남은 시간 <b>${fmt(budgetLeft - sec)}</b>`;
+    const lv = micLevel(); if (lv > -60) levels.push(lv);
+    if (sec >= limit) break;
+    await sleep(100);
+  }
+  $('#qDone').disabled = true;
+  const seconds = Math.min(limit, Math.round((Date.now() - t0) / 1000));
+  const blob = await rec.stop(), answer = recog ? await recog.stop() : '';
+  const g = GZ; GZ = null;
+  const metrics = soundMetrics(levels, answer, seconds);
+  if (g && g.n > 5) { metrics.정면응시율 = Math.round(g.front / g.n * 100); metrics.얼굴안보임 = Math.round(g.none / g.n * 100); metrics.질문한면접관응시율 = Math.round(g.who_ok / g.n * 100); }
+  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: q.type, question: q.q, answer, seconds, limit, blob, metrics, follow: !!q.follow, who: q._v };
+}
+
+async function runInterview() {
+  R.started = true; R.results = [];
+  $('#qState').textContent = ''; 
+  if (!R.qs) { $('#qbox').classList.remove('hidden'); $('#qText').textContent = ''; $('#qWho').textContent = ''; $('#qType').textContent = ''; $('#qNum').textContent = ''; $('#qState').textContent = '면접관이 서류를 확인하고 있어요…'; }
+  const qs = await R.qsP;
+  await sleep(500);
+  await say(LINES.hello, 1);
+  let budget = RULE.total;
+  for (let i = 0; i < qs.length; i++) {
+    if (budget <= 0) break;
+    const r = await ask(qs[i], `${i + 1}/${qs.length}`, Math.min(RULE.answer, budget), budget);
+    budget -= r.seconds; R.results.push(r);
+    $('#clock').innerHTML = `남은 시간 <b>${fmt(budget)}</b>`;
+    if (R.useFollow) {
+      $('#qLive').textContent = ''; $('#qState').textContent = '';
+      // 꼬리질문은 글부터 받고(빠른 모델), 그동안 면접관이 "네, 잘 들었습니다." 하고 메모한다
+      const fqP = Promise.race([api('followUp', { type: qs[i].type, question: qs[i].q, answer: r.answer, voice: qs[i]._v, noAudio: true }), sleep(30000).then(() => null)]).catch(() => null);
+      await say(LINES.ok, qs[i]._v, 2500);
+      $('#qState').textContent = `${PANEL[qs[i]._v]}가 답변을 메모하고 있어요…`;
+      const fq = await fqP;
+      if (fq && fq.q) {
+        ttsFetch(fq.q, qs[i]._v);
+        const r2 = await ask({ type: qs[i].type + ' · 꼬리질문', q: fq.q, _v: qs[i]._v, follow: true }, `${i + 1}/${qs.length} 꼬리질문`, RULE.follow, null);
+        R.results.push(r2);
+      }
+    }
+  }
+  $('#qbox').classList.add('hidden');
+  await say(LINES.bye, 1);
+  showResults();
+}
+
+/* ---------- 결과: AI 코멘트 받고 앱 기록에 저장 ---------- */
+const scoreText = ai => ai && ai.scores ? Object.values(ai.scores).reduce((a, b) => a + (+b || 0), 0) + '/20' : '';
+async function save(r) {
+  const rec = { id: r.id, question: r.question, source: '실전 면접실 · ' + r.type, answer: r.answer, seconds: r.seconds, metrics: r.metrics, selfCheck: '', score: scoreText(r.ai), advice: r.ai?.oneLine || '', ai: r.ai || null };
+  let audio = null;
+  if (r.blob && r.blob.size && !r.saved) {
+    const buf = new Uint8Array(await r.blob.arrayBuffer()); let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    audio = { mime: r.blob.type, data: btoa(bin) };
+  }
+  await api('saveRecord', { record: rec, audio }); r.saved = true;
+}
+function itemHtml(r, i) {
+  const ai = r.ai, m = r.metrics || {};
+  const head = `<div class="rhead"><span class="tag">${esc(r.type)}</span><span class="muted">${PANEL[r.who]} · ${r.seconds}초${m.정면응시율 !== undefined ? ' · 정면 ' + m.정면응시율 + '%' : ''}</span>${ai ? `<b class="sc">${scoreText(ai)}</b>` : ''}</div>
+    <div class="rq">${esc(r.question)}</div><div class="ra">${esc(r.answer || '(받아쓴 글이 없어요)')}</div>`;
+  if (r.err) return head + `<div class="rai err">AI 코멘트를 못 받았어요. ${/503|high demand|UNAVAILABLE/.test(r.err) ? 'AI 서버가 잠시 붐벼요.' : esc(r.err)} <button class="retry" data-retry="${i}">다시 받기</button></div>`;
+  if (!ai) return head + `<div class="rai"><span class="spin"></span>AI가 답을 읽고 있어요…</div>`;
+  return head + `<div class="rai"><div class="one">${esc(ai.oneLine || '')}</div>
+    ${(ai.good || []).length ? `<b>잘한 점</b><ul>${ai.good.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(ai.fix || []).length ? `<b>고칠 점</b><ul>${ai.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(ai.banned || []).length ? `<b class="warn">말하면 안 되는 내용</b><ul>${ai.banned.map(x => `<li>"${esc(x.text)}" → ${esc(x.fix || '')}</li>`).join('')}</ul>` : ''}
+    ${ai.model ? `<details><summary>모범 답안 보기</summary><p>${esc(ai.model)}</p></details>` : ''}</div>`;
+}
+function showResults() {
+  const rs = R.results;
+  $('#result').classList.remove('hidden');
+  $('#rSub').textContent = `${rs.filter(r => !r.follow).length}문항 · 꼬리질문 ${rs.filter(r => r.follow).length}개 · 모두 앱 '기록'에 저장돼요`;
+  const draw = () => {
+    $('#rList').innerHTML = rs.map((r, i) => `<div class="ritem">${itemHtml(r, i)}</div>`).join('');
+    $('#rList').querySelectorAll('[data-retry]').forEach(b => b.onclick = () => { const r = rs[b.dataset.retry]; r.err = null; draw(); getAI(r); });
+  };
+  const getAI = async r => {
+    try { r.ai = await api('feedback', { question: r.question, answer: r.answer, seconds: r.seconds, target: r.limit, metrics: r.metrics, followUp: r.follow, fast: true }); await save(r); }
+    catch (e) { r.err = e.message; }
+    draw();
+  };
+  draw();
+  rs.forEach(async (r, i) => {
+    try { await save(r); } catch (e) { r.err = '저장 실패: ' + e.message; draw(); return; }
+    await sleep(i * 700);          // 한꺼번에 몰리지 않게 조금씩 띄워서
+    getAI(r);
+  });
+}
+$('#rAgain').onclick = () => location.reload();
+$('#followOn').onchange = e => { R.useFollow = e.target.checked; };
+
+/* ---------- 시작 ---------- */
+if (TOKEN) {
+  api('bootstrap').then(d => { R.boot = d; setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
+  loadQuestions();
+  ttsFetch(LINES.hello, 1); ttsFetch(LINES.bye, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
+}
+setMission();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -558,6 +972,8 @@ renderer.setAnimationLoop(() => {
 
 // 캡처·시험용: 주소 끝에 #seated 를 붙이면 바로 앉은 화면
 if (location.hash === '#seated') { $('#mission').classList.add('hidden'); camera.position.copy(P.sit); seated = true; setSpeaker(1); Head.start(); }
+if (location.hash === '#hall') { $('#mission').classList.add('hidden'); }
+if (location.hash === '#side') { $('#mission').classList.add('hidden'); camera.position.copy(P.sit); seated = true; view.ty = view.yaw = -.9; view.tp = view.pitch = .05; }
 if (location.hash === '#door') { $('#mission').classList.add('hidden'); doorPivot.rotation.y = -1.45; camera.position.copy(P.door); lookAt.copy(LOOK.panel); }
 </script>
 </body>

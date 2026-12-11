@@ -311,6 +311,12 @@ table.t tr[data-n]:hover{background:#f8f9fc}
         <p class="muted" style="font-size:13px">질문을 소리로 읽어 줌 → 생각 → 저절로 녹음 → 다 말하면 가운데 버튼. 한 답이 목표보다 30초 넘거나 면접 시간이 끝나면 저절로 넘어가요.</p>
         <button class="btn" id="btnMock"><svg class="i"><use href="#ic-play"/></svg>모의면접 시작</button>
       </div>
+      <div class="card hidden" id="roomCard">
+        <div class="eyebrow">PC 전용</div>
+        <h2 style="font-size:18px;margin-top:4px">3D 실전 면접실</h2>
+        <p class="muted" style="margin:0 0 12px">문을 열고 들어가 면접관 3명 앞에 앉아요. 생기부 · 자소서 · 사회 이슈를 한 문항씩(각 90초, 총 4분 30초) 묻고, 답을 듣고 꼬리질문도 해요. 끝나면 AI 코멘트가 '기록'에 저장돼요. 웹캠으로 고개를 돌리면 시선이 따라가요.</p>
+        <a class="btn" href="면접실.html" style="text-decoration:none;justify-content:center"><svg class="i"><use href="#ic-play"/></svg>면접실 입장</a>
+      </div>
       <div id="mockHistory"></div>
     </section>
 
@@ -457,21 +463,27 @@ $('#btnTLogin').onclick = async () => {
     loadTeacher();
   } catch (e) { $('#loginMsg').textContent = e.message; }
 };
-$('#btnLogout').onclick = () => { localStorage.removeItem('iv_token'); S.token = ''; location.reload(); };
+$('#btnLogout').onclick = () => { Object.keys(localStorage).filter(k => k.startsWith('iv_boot_')).forEach(k => localStorage.removeItem(k)); localStorage.removeItem('iv_token'); S.token = ''; location.reload(); };
 
 /* =========================================================
    학생 앱
    ========================================================= */
 async function loadApp() {
   show('vApp');
-  $('#prepBanner').innerHTML = '<div class="banner"><span class="spin"></span>불러오는 중…</div>';
+  // 지난번에 받은 내용을 이 기기에 저장해 두고 먼저 보여 준다 → 새 내용은 뒤에서 받아 바꿔 끼움
+  const bootKey = 'iv_boot_' + S.token.split('.')[0];
+  let shown = false;
+  try { const c = JSON.parse(localStorage.getItem(bootKey) || 'null'); if (c && c.profile) { S.data = c; renderAll(); shown = true; } } catch (e) {}
+  $('#prepBanner').innerHTML = shown ? '' : '<div class="banner"><span class="spin"></span>불러오는 중… (처음 한 번은 5~10초)</div>';
   try {
     S.data = await api('bootstrap');
+    try { localStorage.setItem(bootKey, JSON.stringify(S.data)); } catch (e) { try { localStorage.setItem(bootKey, JSON.stringify(Object.assign({}, S.data, { records: (S.data.records || []).slice(0, 30) }))); } catch (e2) {} }
   } catch (e) {
-    if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); S.token = ''; show('vLogin'); return; }
-    $('#prepBanner').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; return;
+    if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); localStorage.removeItem(bootKey); S.token = ''; show('vLogin'); return; }
+    if (!shown) { $('#prepBanner').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; return; }
+    toast('최신 내용을 못 받아서 지난번 내용으로 보여 줘요.'); return;
   }
-  renderAll();
+  if (!SESSION || !document.querySelector('#vStage') || $('#vStage').classList.contains('hidden')) renderAll();
   if (S.data.needPrepare) prepare(false);
   else $('#prepBanner').innerHTML = '';
 }
@@ -487,7 +499,11 @@ async function prepare(force) {
   }
 }
 
-function renderAll() { renderHome(); renderMock(); renderKnow(); renderRecords(); renderHelp(); }
+function renderAll() {
+  renderHome(); renderMock(); renderKnow(); renderRecords(); renderHelp();
+  $('#roomCard').classList.toggle('hidden', !(matchMedia('(pointer:fine)').matches && innerWidth >= 900));
+  if (location.hash === '#rec') { const b = document.querySelector('.tabs button[data-tab="tRec"]'); if (b) b.click(); history.replaceState(null, '', location.pathname); }
+}
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
