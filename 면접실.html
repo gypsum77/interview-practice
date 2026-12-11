@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실전 면접실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--navy:#111a3d;--pri:#2f54eb;--sub:#98a2b3}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:#fff;letter-spacing:-.01em}
+  canvas{display:block}
+  .hud{position:fixed;inset:0;pointer-events:none}
+  .hud>*{pointer-events:auto}
+  .top{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:center}
+  .badge{background:rgba(11,16,32,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
+  .badge b{color:#9db1ff}
+  .mission{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 40px));background:rgba(11,16,32,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);transition:opacity .5s}
+  .mission .eyebrow{font-size:13px;color:#9db1ff;font-weight:700}
+  .mission h1{margin:6px 0 4px;font-size:26px;letter-spacing:-.03em}
+  .mission p{margin:0 0 16px;color:#c8cfe0;font-size:14px;line-height:1.6}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+  .grid3 div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 6px;text-align:center}
+  .grid3 b{display:block;font-size:22px}
+  .grid3 span{font-size:12px;color:#aab3c8}
+  button.go{width:100%;border:0;border-radius:14px;padding:15px;font:700 16px Pretendard,sans-serif;background:#fff;color:var(--navy);cursor:pointer}
+  button.go:hover{background:#e8edff}
+  .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:#c8cfe0;background:rgba(11,16,32,.5);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;transition:opacity .6s}
+  .fade{position:fixed;inset:0;background:#000;pointer-events:none;transition:opacity 1.2s}
+  .hidden{opacity:0;pointer-events:none}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="hud">
+  <div class="top">
+    <div class="badge" id="where">김포외고 · 입학 면접실</div>
+    <div class="badge" id="clock">면접 시간 <b>10:00</b></div>
+  </div>
+  <div class="mission" id="mission">
+    <div class="eyebrow">오늘의 미션</div>
+    <h1 id="mTitle">김포외고 개별 면접</h1>
+    <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
+    <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
+    <button class="go" id="enter">면접실 입장</button>
+  </div>
+  <div class="hint hidden" id="hint">마우스를 움직이거나 고개를 살짝 돌려 면접관을 바라보세요</div>
+</div>
+<div class="fade" id="fade" style="opacity:0"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ---------- 기본 ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#d9dde4');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 60);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ---------- 재질 (캔버스로 만든 무늬) ---------- */
+function canvasTex(w, h, draw, repeat = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.anisotropy = 8;
+  return t;
+}
+const woodFloor = canvasTex(1024, 1024, (g, w, h) => {
+  const rows = 8;
+  for (let r = 0; r < rows; r++) {
+    let x = -Math.random() * 300;
+    while (x < w) {
+      const len = 260 + Math.random() * 220, base = 120 + Math.random() * 25;
+      g.fillStyle = `rgb(${base + 40},${base + 8},${base - 30})`;
+      g.fillRect(x, r * h / rows, len, h / rows);
+      for (let k = 0; k < 18; k++) {          // 나뭇결
+        g.strokeStyle = `rgba(70,40,20,${0.05 + Math.random() * 0.07})`; g.lineWidth = 1 + Math.random() * 2;
+        const y = r * h / rows + Math.random() * h / rows;
+        g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + len * .3, y + 4, x + len * .6, y - 4, x + len, y + 2); g.stroke();
+      }
+      g.fillStyle = 'rgba(40,25,10,.35)'; g.fillRect(x, r * h / rows, 2, h / rows);
+      x += len;
+    }
+    g.fillStyle = 'rgba(40,25,10,.4)'; g.fillRect(0, r * h / rows, w, 2);
+  }
+}, [3, 3]);
+const deskWood = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#5b3a24'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 90; k++) { g.strokeStyle = `rgba(30,15,5,${0.06 + Math.random() * .08})`; g.lineWidth = 1 + Math.random() * 3; const y = Math.random() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + 6, w * .7, y - 6, w, y); g.stroke(); }
+}, [2, 1]);
+const wallTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#e9e6df'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .025})`; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
+}, [6, 2]);
+
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: woodFloor, roughness: .55, metalness: 0 }),
+  wall: new THREE.MeshStandardMaterial({ map: wallTex, roughness: .95 }),
+  wainscot: new THREE.MeshStandardMaterial({ color: '#cfc6b8', roughness: .8 }),
+  ceiling: new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 1 }),
+  desk: new THREE.MeshStandardMaterial({ map: deskWood, roughness: .45, metalness: .05 }),
+  cloth: new THREE.MeshStandardMaterial({ color: '#1f2b52', roughness: .95 }),
+  chair: new THREE.MeshStandardMaterial({ color: '#202327', roughness: .6 }),
+  metal: new THREE.MeshStandardMaterial({ color: '#8a9099', roughness: .3, metalness: .9 }),
+  white: new THREE.MeshStandardMaterial({ color: '#fafafa', roughness: .9 }),
+  frame: new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: .5 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#dfeaf5', emissive: '#e8f1fb', emissiveIntensity: 1.3, roughness: .1 }),
+  door: new THREE.MeshStandardMaterial({ color: '#7a5233', roughness: .5 }),
+  light: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 2.2 })
+};
+const box = (w, h, d, mat, x, y, z, shadow = true) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m;
+};
+const rbox = (w, h, d, r, mat, x, y, z) => {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+};
+
+/* ---------- 방: 가로 8m(x), 세로 9m(z), 높이 3m. 면접관은 z=-3 쪽, 학생 의자는 z=+0.6 ---------- */
+const W = 8, D = 9, H = 3;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+function wall(w, x, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), M.wall); m.position.y = H / 2; m.receiveShadow = true; g.add(m);
+  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, .9, .03), M.wainscot); wb.position.set(0, .45, .015); wb.receiveShadow = true; g.add(wb);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(w, .05, .05), M.frame); rail.position.set(0, .92, .03); g.add(rail);
+  return g;
+}
+wall(W, 0, -D / 2, 0);              // 앞벽 (면접관 뒤)
+wall(W, 0, D / 2, Math.PI);         // 뒷벽 (문 쪽)
+wall(D, -W / 2, 0, Math.PI / 2);    // 왼벽
+const right = wall(D, W / 2, 0, -Math.PI / 2); // 오른벽 (창문)
+
+// 창문: 오른벽에 큰 창 3개
+for (let i = -1; i <= 1; i++) {
+  const z = i * 2.4 - .6;
+  box(.06, 1.5, 1.9, M.frame, W / 2 - .03, 1.85, z, false);
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), M.glass); pane.position.set(W / 2 - .07, 1.85, z); pane.rotation.y = -Math.PI / 2; scene.add(pane);
+  box(.08, 1.4, .05, M.frame, W / 2 - .08, 1.85, z, false);
+  box(.2, .05, 2.0, M.frame, W / 2 - .1, 1.08, z, false);
+}
+// 천장 조명 판
+for (const x of [-2, 0, 2]) for (const z of [-2.8, -.4, 2]) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .6), M.light); p.rotation.x = Math.PI / 2; p.position.set(x, H - .01, z); scene.add(p);
+}
+// 앞벽 현수막과 교표
+const banner = canvasTex(2048, 300, (g, w, h) => {
+  g.fillStyle = '#16205a'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c9a54a'; g.fillRect(0, h - 14, w, 6); g.fillRect(0, 8, w, 6);
+  const text = '2027학년도 김포외국어고등학교 입학전형 면접';
+  let size = 120; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`;
+  while (g.measureText(text).width > w * .9 && size > 40) { size -= 4; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`; }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, w / 2, h / 2 + 4);
+});
+const bn = new THREE.Mesh(new THREE.PlaneGeometry(5.2, .76), new THREE.MeshStandardMaterial({ map: banner, roughness: .9 }));
+bn.position.set(0, 2.45, -D / 2 + .03); scene.add(bn);
+// 뒷벽 문 (학생이 들어오는 곳) + 문틀
+const doorX = 2.6;
+box(1.1, 2.2, .06, M.frame, doorX, 1.1, D / 2 - .02, false);
+const doorPivot = new THREE.Group(); doorPivot.position.set(doorX - .5, 0, D / 2 - .05); scene.add(doorPivot);
+const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, .05), M.door); doorLeaf.position.set(.5, 1.05, 0); doorLeaf.castShadow = true; doorPivot.add(doorLeaf);
+const knob = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), M.metal); knob.position.set(.88, 1.0, -.05); doorPivot.add(knob);
+// 문밖 복도 (문을 열면 보이는 밝은 공간)
+const hall = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ color: '#f3f1ec' })); hall.position.set(doorX, 1.5, D / 2 + 1.2); hall.rotation.y = Math.PI; scene.add(hall);
+// 시계
+const clockTex = canvasTex(256, 256, (g, w) => {
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#222'; g.stroke();
+  g.fillStyle = '#222'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.fillRect(128 + Math.cos(a) * 95 - 3, 128 + Math.sin(a) * 95 - 3, 6, 6); }
+  g.lineCap = 'round'; g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 60); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(185, 150); g.stroke();
+});
+const clk = new THREE.Mesh(new THREE.CircleGeometry(.22, 40), new THREE.MeshStandardMaterial({ map: clockTex })); clk.position.set(-W / 2 + .02, 2.35, -1); clk.rotation.y = Math.PI / 2; scene.add(clk);
+// 화분
+function plant(x, z) {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.22, .17, .45, 24), new THREE.MeshStandardMaterial({ color: '#e8e4dc', roughness: .7 })); pot.position.set(x, .225, z); pot.castShadow = true; scene.add(pot);
+  const leafM = new THREE.MeshStandardMaterial({ color: '#3f6b3a', roughness: .8, side: THREE.DoubleSide });
+  for (let i = 0; i < 26; i++) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), leafM); l.scale.set(.5, 1.2, .18);
+    const a = Math.random() * 6.28, r = Math.random() * .25; l.position.set(x + Math.cos(a) * r, .55 + Math.random() * .8, z + Math.sin(a) * r);
+    l.rotation.set(Math.random(), a, Math.random() * .8); l.castShadow = true; scene.add(l);
+  }
+}
+plant(-3.3, -3.8); plant(3.4, -3.8);
+
+/* ---------- 면접관 책상 (긴 책상 + 앞가림판 + 명패) ---------- */
+const deskZ = -2.4, deskY = .74;
+rbox(3.9, .05, .85, .01, M.desk, 0, deskY, deskZ);
+box(3.9, .66, .03, M.cloth, 0, .4, deskZ + .41);           // 앞가림판
+for (const x of [-1.9, 1.9]) box(.05, .72, .8, M.desk, x, .36, deskZ);
+const seats = [-1.25, 0, 1.25];
+const plateTex = (t) => canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#fdfdfb'; g.fillRect(0, 0, w, h); g.fillStyle = '#16205a'; g.font = '700 64px Pretendard, "Malgun Gothic"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h / 2 + 2); });
+seats.forEach((x, i) => {
+  const pl = new THREE.Mesh(new THREE.BoxGeometry(.36, .1, .04), [M.white, M.white, M.white, M.white, new THREE.MeshStandardMaterial({ map: plateTex('면접관 ' + 'ABC'[i]) }), M.white]);
+  pl.position.set(x, deskY + .075, deskZ + .33); pl.rotation.x = -.25; pl.castShadow = true; scene.add(pl);
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(.3, .4), M.white); paper.rotation.x = -Math.PI / 2; paper.rotation.z = (Math.random() - .5) * .3; paper.position.set(x + .12, deskY + .027, deskZ - .02); scene.add(paper);
+  const btl = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 20), new THREE.MeshPhysicalMaterial({ color: '#cfe6ff', transmission: .8, roughness: .1, thickness: .05 })); btl.position.set(x - .3, deskY + .135, deskZ - .1); scene.add(btl);
+  const pen = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .14, 8), M.chair); pen.rotation.z = Math.PI / 2; pen.rotation.y = .4; pen.position.set(x + .1, deskY + .033, deskZ + .1); scene.add(pen);
+});
+
+/* ---------- 의자 ---------- */
+function officeChair(x, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const add = (geo, mat, px, py, pz, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.rotation.x = rx; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  add(new RoundedBoxGeometry(.5, .08, .48, 3, .03), M.chair, 0, .47, 0);
+  add(new RoundedBoxGeometry(.48, .62, .07, 3, .03), M.chair, 0, .86, -.24, -.1);
+  add(new THREE.CylinderGeometry(.03, .03, .36, 12), M.metal, 0, .26, 0);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; const leg = add(new THREE.BoxGeometry(.04, .03, .3), M.metal, Math.sin(a) * .14, .06, Math.cos(a) * .14); leg.rotation.y = a; }
+  return g;
+}
+seats.forEach(x => officeChair(x, deskZ - .75, 0));
+// 학생 의자 (시점이 여기 앉는다)
+const studentZ = .9;
+const sc = officeChair(0, studentZ, Math.PI);
+
+/* ---------- 면접관 (임시 인물: 진짜 인물 모델로 바꿀 자리) ---------- */
+const skin = ['#e9c4a6', '#dcb393', '#eccab0'], suit = ['#2a2f3a', '#1f2a44', '#3a3a3e'], hair = ['#1c1714', '#2a2320', '#151312'];
+const interviewers = seats.map((x, i) => {
+  const g = new THREE.Group(); g.position.set(x, 0, deskZ - .7); scene.add(g);
+  const sM = new THREE.MeshStandardMaterial({ color: suit[i], roughness: .75 });
+  const skM = new THREE.MeshStandardMaterial({ color: skin[i], roughness: .6 });
+  const torso = new THREE.Mesh(new RoundedBoxGeometry(.46, .6, .26, 4, .09), sM); torso.position.set(0, 1.02, 0); torso.castShadow = true; g.add(torso);
+  const shirt = new THREE.Mesh(new THREE.PlaneGeometry(.12, .3), M.white); shirt.position.set(0, 1.18, .131); g.add(shirt);
+  const tie = new THREE.Mesh(new THREE.PlaneGeometry(.04, .24), new THREE.MeshStandardMaterial({ color: ['#7a1f2b', '#1f3f7a', '#4a4a4a'][i] })); tie.position.set(0, 1.15, .133); g.add(tie);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.055, .06, .1, 16), skM); neck.position.y = 1.36; g.add(neck);
+  const head = new THREE.Group(); head.position.set(0, 1.5, 0); g.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(.115, 32, 24), skM); face.scale.set(.9, 1.12, 1); face.castShadow = true; head.add(face);
+  const hr = new THREE.Mesh(new THREE.SphereGeometry(.12, 32, 16, 0, 6.28, 0, 1.4), new THREE.MeshStandardMaterial({ color: hair[i], roughness: .9 })); hr.position.set(0, .03, -.01); hr.scale.set(.95, 1.1, 1.05); head.add(hr);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), new THREE.MeshStandardMaterial({ color: '#1a1a1a' })); e.position.set(s * .038, .02, .1); head.add(e); }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(.04, .008, .01), new THREE.MeshStandardMaterial({ color: '#8a4a42' })); mouth.position.set(0, -.05, .105); head.add(mouth);
+  for (const s of [-1, 1]) { // 팔: 책상 위에 올린 모양
+    const up = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .26, 6, 12), sM); up.position.set(s * .27, 1.02, .08); up.rotation.x = .5; up.rotation.z = s * .12; up.castShadow = true; g.add(up);
+    const fo = new THREE.Mesh(new THREE.CapsuleGeometry(.048, .26, 6, 12), sM); fo.position.set(s * .2, .86, .34); fo.rotation.x = 1.45; fo.rotation.z = -s * .5; fo.castShadow = true; g.add(fo);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.045, 16, 12), skM); hd.position.set(s * .1, .82, .5); g.add(hd);
+  }
+  return { g, head, mouth, baseY: 1.5 };
+});
+
+/* ---------- 빛 ---------- */
+scene.add(new THREE.HemisphereLight('#f4f6ff', '#8a7a66', .55));
+const sun = new THREE.DirectionalLight('#fff4e2', 2.2);
+sun.position.set(7, 5, -1); sun.target.position.set(0, 0, -1.5); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+const fill = new THREE.PointLight('#fff1dc', 6, 9, 2); fill.position.set(0, 2.7, -1.6); scene.add(fill);
+const fill2 = new THREE.PointLight('#fff1dc', 4, 9, 2); fill2.position.set(0, 2.7, 1.5); scene.add(fill2);
+
+/* ---------- 카메라 동선: 문 밖 → 문 열고 들어옴 → 의자로 걸어감 → 인사 → 착석 ---------- */
+const EYE_STAND = 1.6, EYE_SIT = 1.18;
+const P = {
+  hall: new THREE.Vector3(doorX, EYE_STAND, D / 2 + 1.6),
+  door: new THREE.Vector3(doorX, EYE_STAND, D / 2 - .6),
+  turn: new THREE.Vector3(1.0, EYE_STAND, 2.6),
+  stand: new THREE.Vector3(0, EYE_STAND, studentZ + .55),
+  sit: new THREE.Vector3(0, EYE_SIT, studentZ + .1)
+};
+const LOOK = { door: new THREE.Vector3(doorX, 1.5, 0), panel: new THREE.Vector3(0, 1.28, deskZ - .7) };
+camera.position.copy(P.hall); camera.lookAt(doorX, 1.5, D / 2 - 2);
+
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const tweens = [];
+const tween = (ms, fn) => new Promise(res => tweens.push({ t0: performance.now(), ms, fn, res }));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lookAt = new THREE.Vector3().copy(LOOK.door);
+let seated = false, bob = 0;
+
+async function enterRoom() {
+  $('#mission').classList.add('hidden');
+  // 1) 노크하고 문 열기
+  await sleep(300);
+  await tween(1200, t => { doorPivot.rotation.y = -ease(t) * 1.45; });
+  // 2) 문으로 들어오기
+  const a = P.hall.clone(), l0 = lookAt.clone();
+  await tween(1800, t => { const e = ease(t); camera.position.lerpVectors(a, P.door, e); bob = Math.sin(t * Math.PI * 5) * .025 * (1 - Math.abs(2 * t - 1)); lookAt.lerpVectors(l0, LOOK.panel, e * .5); });
+  // 3) 면접관을 바라보며 의자 앞까지
+  const curve = new THREE.CatmullRomCurve3([P.door, P.turn, P.stand]);
+  const l1 = lookAt.clone();
+  await tween(3200, t => { const e = ease(t); camera.position.copy(curve.getPoint(e)); bob = Math.sin(t * Math.PI * 8) * .025 * (1 - Math.abs(2 * t - 1)); lookAt.lerpVectors(l1, LOOK.panel, Math.min(1, e * 1.4)); });
+  bob = 0;
+  // 4) 인사 (고개 숙였다 들기)
+  const lp = lookAt.clone(), down = lp.clone().add(new THREE.Vector3(0, -1.1, 1.2));
+  await tween(700, t => lookAt.lerpVectors(lp, down, ease(t)));
+  await sleep(350);
+  await tween(700, t => lookAt.lerpVectors(down, lp, ease(t)));
+  // 5) 착석
+  const s0 = camera.position.clone();
+  await tween(1300, t => camera.position.lerpVectors(s0, P.sit, ease(t)));
+  doorPivot.rotation.y = 0;
+  seated = true;
+  $('#hint').classList.remove('hidden'); setTimeout(() => $('#hint').classList.add('hidden'), 6000);
+}
+
+/* ---------- 앉은 뒤 시선: 마우스(나중에 고개 방향)로 좌우·위아래 ---------- */
+const view = { yaw: 0, pitch: 0, ty: 0, tp: 0 };
+addEventListener('mousemove', e => {
+  if (!seated) return;
+  view.ty = -((e.clientX / innerWidth) - .5) * 2 * 0.55;     // 좌우 약 ±31°
+  view.tp = -((e.clientY / innerHeight) - .5) * 2 * 0.18;    // 위아래 약 ±10°
+});
+window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };  // 2단계: 카메라 고개 방향을 여기에 연결
+
+/* ---------- 면접관 움직임: 숨쉬기, 가끔 끄덕임, 말하는 사람 입 ---------- */
+let speaking = -1;
+window.setSpeaker = i => { speaking = i; };
+
+const $ = s => document.querySelector(s);
+$('#enter').onclick = enterRoom;
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), t = clock.getElapsedTime();
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i], k = Math.min(1, (now - w.t0) / w.ms); w.fn(k);
+    if (k >= 1) { tweens.splice(i, 1); w.res(); }
+  }
+  interviewers.forEach((p, i) => {
+    p.g.position.y = Math.sin(t * 1.3 + i) * .004;                          // 숨쉬기
+    const look = new THREE.Vector3().subVectors(camera.position, p.head.getWorldPosition(new THREE.Vector3()));
+    p.head.rotation.y += (Math.atan2(look.x, look.z) * .7 - p.head.rotation.y) * .05;  // 학생 쪽으로 고개
+    p.head.rotation.x = Math.sin(t * .6 + i * 2) * .03 + (speaking === i ? Math.sin(t * 2.2) * .02 : 0);
+    p.mouth.scale.y = speaking === i ? 1 + Math.abs(Math.sin(t * 14 + i)) * 4 : 1;
+  });
+  if (seated) {
+    view.yaw += (view.ty - view.yaw) * .08; view.pitch += (view.tp - view.pitch) * .08;
+    const base = new THREE.Vector3().subVectors(LOOK.panel, camera.position);
+    const dir = base.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), view.yaw);
+    dir.y += view.pitch * base.length();
+    camera.lookAt(camera.position.clone().add(dir));
+  } else {
+    camera.position.y += bob * .3;
+    camera.lookAt(lookAt);
+  }
+  renderer.render(scene, camera);
+});
+
+// 캡처·시험용: 주소 끝에 #seated 를 붙이면 바로 앉은 화면
+if (location.hash === '#seated') { $('#mission').classList.add('hidden'); camera.position.copy(P.sit); seated = true; setSpeaker(1); }
+if (location.hash === '#door') { $('#mission').classList.add('hidden'); doorPivot.rotation.y = -1.45; camera.position.copy(P.door); lookAt.copy(LOOK.panel); }
+</script>
+</body>
+</html>
