@@ -148,7 +148,6 @@ function wall(w, x, z, ry) {
   return g;
 }
 wall(W, 0, -D / 2, 0);              // 앞벽 (면접관 뒤)
-wall(W, 0, D / 2, Math.PI);         // 뒷벽 (문 쪽)
 wall(D, -W / 2, 0, Math.PI / 2);    // 왼벽
 const right = wall(D, W / 2, 0, -Math.PI / 2); // 오른벽 (창문)
 
@@ -176,14 +175,31 @@ const banner = canvasTex(2048, 300, (g, w, h) => {
 });
 const bn = new THREE.Mesh(new THREE.PlaneGeometry(5.2, .76), new THREE.MeshStandardMaterial({ map: banner, roughness: .9 }));
 bn.position.set(0, 2.45, -D / 2 + .03); scene.add(bn);
-// 뒷벽 문 (학생이 들어오는 곳) + 문틀
-const doorX = 2.6;
-box(1.1, 2.2, .06, M.frame, doorX, 1.1, D / 2 - .02, false);
-const doorPivot = new THREE.Group(); doorPivot.position.set(doorX - .5, 0, D / 2 - .05); scene.add(doorPivot);
-const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, .05), M.door); doorLeaf.position.set(.5, 1.05, 0); doorLeaf.castShadow = true; doorPivot.add(doorLeaf);
-const knob = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), M.metal); knob.position.set(.88, 1.0, -.05); doorPivot.add(knob);
+// 뒷벽: 문 구멍을 남기고 세 조각으로 (앞뒤 모두 보이게 두께 있는 상자)
+const doorX = 2.6, dL = doorX - .55, dR = doorX + .55, dH = 2.2;
+box(dL + W / 2, H, .1, M.wall, (-W / 2 + dL) / 2, H / 2, D / 2 + .05, false);
+box(W / 2 - dR, H, .1, M.wall, (dR + W / 2) / 2, H / 2, D / 2 + .05, false);
+box(dR - dL, H - dH, .1, M.wall, doorX, (H + dH) / 2, D / 2 + .05, false);
+box(dL + W / 2, .9, .03, M.wainscot, (-W / 2 + dL) / 2, .45, D / 2 - .015, false);
+box(W / 2 - dR, .9, .03, M.wainscot, (dR + W / 2) / 2, .45, D / 2 - .015, false);
+// 문틀
+for (const s of [-1, 1]) box(.06, dH, .14, M.frame, doorX + s * .58, dH / 2, D / 2 + .05, false);
+box(1.22, .06, .14, M.frame, doorX, dH + .03, D / 2 + .05, false);
+const doorPivot = new THREE.Group(); doorPivot.position.set(dL, 0, D / 2 + .05); scene.add(doorPivot);
+const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(dR - dL, dH, .05), M.door); doorLeaf.position.set((dR - dL) / 2, dH / 2, 0); doorLeaf.castShadow = true; doorPivot.add(doorLeaf);
+const knob = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), M.metal); knob.position.set(dR - dL - .1, 1.0, .05); doorPivot.add(knob);
+const knob2 = knob.clone(); knob2.position.z = -.05; doorPivot.add(knob2);
 // 문밖 복도 (문을 열면 보이는 밝은 공간)
-const hall = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ color: '#f3f1ec' })); hall.position.set(doorX, 1.5, D / 2 + 1.2); hall.rotation.y = Math.PI; scene.add(hall);
+// 복도 (문 밖): 바닥·양벽·천장·조명
+const hallM = new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: .9 });
+box(3, .02, 3.4, new THREE.MeshStandardMaterial({ color: '#c9c5bc', roughness: .6 }), doorX, -.01, D / 2 + 1.8, false);
+box(.1, H, 3.4, hallM, doorX - 1.5, H / 2, D / 2 + 1.8, false);
+box(.1, H, 3.4, hallM, doorX + 1.5, H / 2, D / 2 + 1.8, false);
+box(3, .05, 3.4, hallM, doorX, H, D / 2 + 1.8, false);
+box(3, H, .1, hallM, doorX, H / 2, D / 2 + 3.5, false);
+const hl = new THREE.PointLight('#fff3e0', 5, 6, 2); hl.position.set(doorX, 2.6, D / 2 + 1.6); scene.add(hl);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(.7, .2), new THREE.MeshStandardMaterial({ map: canvasTex(512, 146, (g, w, hh) => { g.fillStyle = '#16205a'; g.fillRect(0, 0, w, hh); g.fillStyle = '#fff'; g.font = '700 64px Pretendard, "Malgun Gothic"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('면접실', w / 2, hh / 2 + 2); }) }));
+sign.position.set(doorX, 2.45, D / 2 + .11); scene.add(sign);
 // 시계
 const clockTex = canvasTex(256, 256, (g, w) => {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#222'; g.stroke();
@@ -267,7 +283,7 @@ const fill2 = new THREE.PointLight('#fff1dc', 4, 9, 2); fill2.position.set(0, 2.
 /* ---------- 카메라 동선: 문 밖 → 문 열고 들어옴 → 의자로 걸어감 → 인사 → 착석 ---------- */
 const EYE_STAND = 1.6, EYE_SIT = 1.18;
 const P = {
-  hall: new THREE.Vector3(doorX, EYE_STAND, D / 2 + 1.6),
+  hall: new THREE.Vector3(doorX, EYE_STAND, D / 2 + 2.4),
   door: new THREE.Vector3(doorX, EYE_STAND, D / 2 - .6),
   turn: new THREE.Vector3(1.0, EYE_STAND, 2.6),
   stand: new THREE.Vector3(0, EYE_STAND, studentZ + .55),
