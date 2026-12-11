@@ -389,9 +389,11 @@ function questions() { return S.data?.questions || []; }
 function renderHome() {
   const p = S.data.profile, qs = questions(), st = getStatus();
   $('#hSchool').textContent = `${p.school}${p.major ? ' · ' + p.major : ''} · ${p.displayName || p.name}`;
-  if (p.interviewDate) {
-    const d = Math.ceil((new Date(p.interviewDate + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+  const iv = parseDate(p.interviewDate);
+  if (iv) {
+    const d = Math.round((iv - new Date(new Date().toDateString())) / 864e5);
     $('#hDday').textContent = d > 0 ? 'D-' + d : d === 0 ? 'D-DAY' : '면접 끝';
+    $('#hDday').classList.remove('hidden');
   } else $('#hDday').classList.add('hidden');
   const ok = qs.filter(q => st[q.id] === 'ok').length;
   $('#hOk').textContent = ok; $('#hTotal').textContent = qs.length;
@@ -413,6 +415,18 @@ function renderHome() {
   $('#qGrid').innerHTML = shown.map(({ q, i }) => `<button class="qcell ${st[q.id] || ''}" data-i="${i}" title="${esc(q.q)}"><span class="dot"></span><b>${i + 1}</b>${esc(shortLabel(q))}</button>`).join('') || '<p class="muted">아직 질문이 없어요.</p>';
   $('#qGrid').querySelectorAll('button').forEach(b => b.onclick = () => openQuestion(+b.dataset.i));
   renderSettings();
+}
+
+/** "2027-01-15", "2027.1.15", "12월 19일(토)", "12/19" 모두 읽는다. 해가 없으면 다가오는 날짜로 */
+function parseDate(t) {
+  const n = String(t || '').match(/\d+/g);
+  if (!n || n.length < 2) return null;
+  const today = new Date(new Date().toDateString());
+  let y, m, d;
+  if (n[0].length === 4) { y = +n[0]; m = +n[1]; d = +(n[2] || 1); }
+  else { m = +n[0]; d = +n[1]; y = today.getFullYear(); if (new Date(y, m - 1, d) < new Date(today - 30 * 864e5)) y++; }
+  const r = new Date(y, m - 1, d);
+  return isNaN(r) ? null : r;
 }
 
 function shortLabel(q) {
