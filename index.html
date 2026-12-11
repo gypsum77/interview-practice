@@ -299,7 +299,7 @@ const S = {
   token: localStorage.getItem('iv_token') || '',
   ttoken: sessionStorage.getItem('iv_ttoken') || '',
   data: null, filter: '전체', knowTab: '학교',
-  settings: Object.assign({ hideText: false, camera: true, autoAI: true, target: 60, think: 5, mockN: 7, saveAudio: true }, JSON.parse(localStorage.getItem('iv_settings') || '{}'))
+  settings: Object.assign({ hideText: false, naturalVoice: true, camera: true, autoAI: true, target: 60, think: 5, mockN: 7, saveAudio: true }, JSON.parse(localStorage.getItem('iv_settings') || '{}'))
 };
 const saveSettings = () => localStorage.setItem('iv_settings', JSON.stringify(S.settings));
 const statusKey = () => 'iv_status_' + (S.data?.profile?.name || '');
@@ -454,6 +454,7 @@ function openQuestion(i) {
 function renderSettings() {
   const items = [
     ['hideText', '질문 글 가리기', '귀로만 듣고 답해요. 실전과 같아요.'],
+    ['naturalVoice', '자연스러운 면접관 목소리', '차분한 남자 목소리(AI)로 읽어요. 끄면 기기 기본 목소리로 읽어요.'],
     ['camera', '눈맞춤·자세 확인 (카메라)', '답하는 동안 시선과 움직임을 세요. 영상은 저장하지 않아요.'],
     ['autoAI', 'AI 조언 바로 받기', '답한 뒤 AI 코멘트를 저절로 받아요.'],
     ['saveAudio', '녹음을 선생님께 보내기', '끄면 녹음은 이 기기에만 남아요.']
@@ -589,13 +590,56 @@ function renderHelp() {
 /* =========================================================
    소리: 읽어 주기, 받아쓰기, 녹음, 목소리 크기
    ========================================================= */
-function speak(text) {
+/* 자연스러운 목소리(Gemini 음성): 서버가 만들고 드라이브에 저장해 둔 소리를 받아 재생.
+   실패하면 브라우저 기본 목소리로 읽는다. */
+const TTS = { cache: new Map(), player: new Audio(), unlocked: false };
+function ttsFetch(text) {
+  if (!text || !S.token) return Promise.resolve(null);
+  if (!TTS.cache.has(text)) {
+    TTS.cache.set(text, api('tts', { text }).then(r => `data:${r.mime};base64,${r.data}`).catch(() => { TTS.cache.delete(text); return null; }));
+  }
+  return TTS.cache.get(text);
+}
+function ttsPrefetch(text) { if (S.settings.naturalVoice) ttsFetch(text); }
+// 휴대폰은 사용자가 누른 순간에 한 번 재생해 둬야 나중에 소리를 낼 수 있다
+document.addEventListener('pointerdown', () => {
+  if (TTS.unlocked) return; TTS.unlocked = true;
+  TTS.player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQAAAAA=';
+  TTS.player.play().catch(() => { TTS.unlocked = false; });
+}, true);
+function stopSpeak() {
+  try { TTS.player.pause(); } catch (e) {}
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+async function speak(text) {
+  if (!text) return;
+  stopSpeak();
+  if (S.settings.naturalVoice) {
+    $('#stStatus') && ($('#stStatus').textContent = '질문을 읽어 줍니다');
+    const url = await Promise.race([ttsFetch(text), new Promise(r => setTimeout(() => r(null), 20000))]);
+    if (url) {
+      const ok = await new Promise(res => {
+        const p = TTS.player; let done = false;
+        const fin = v => { if (!done) { done = true; p.onended = p.onerror = null; res(v); } };
+        p.onended = () => fin(true); p.onerror = () => fin(false);
+        p.src = url;
+        p.play().then(() => setTimeout(() => fin(true), 60000)).catch(() => fin(false));
+      });
+      if (ok) return;
+    }
+  }
+  return speakBrowser(text);
+}
+
+function speakBrowser(text) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !text) return res();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 0.95;
-    const v = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang));
+    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 0.85;
+    const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang));
+    const v = ko.find(v => /injoon|male|남/i.test(v.name)) || ko[0];
     if (v) u.voice = v;
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
     u.onend = fin; u.onerror = fin;
@@ -763,6 +807,7 @@ let SESSION = null;
 async function runSession(list, mode) {
   if (!list.length) return toast('연습할 질문이 없어요.');
   SESSION = { list, mode, results: [], quit: false };
+  if (list[0] && !list[0].custom) ttsPrefetch(list[0].q);
   show('vStage'); $('#vStage').classList.remove('hidden');
   $('#stTitle').textContent = mode === 'mock' ? '모의면접' : '질문 연습';
   $('#stCount').classList.toggle('hidden', mode !== 'mock');
@@ -775,6 +820,7 @@ async function runSession(list, mode) {
   for (let i = 0; i < list.length && !SESSION.quit; i++) {
     $('#stCount').textContent = `${i + 1}/${list.length}`;
     $('#qCard').classList.toggle('alt', i % 2 === 1);
+    if (list[i + 1] && !list[i + 1].custom) ttsPrefetch(list[i + 1].q);
     const res = await askOne(list[i], useCam);
     if (res === 'quit') {
       const last = SESSION.results[SESSION.results.length - 1];
@@ -797,7 +843,7 @@ async function runSession(list, mode) {
 }
 
 function endStage() {
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeak();
   Cam.stop(); Media.close();
   $('#vStage').classList.add('hidden'); $('#vResult').classList.add('hidden');
   show('vApp'); renderHome();
