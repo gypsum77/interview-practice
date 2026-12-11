@@ -7,148 +7,247 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{
-  --bg1:#f3eefe;--bg2:#e9e2fd;--ink:#1d1b2e;--sub:#6b6785;--line:#e4dcfb;
-  --pri:#3b2bf0;--pri2:#5b4bff;--card:#ffffffcc;--soft:#efe9ff;
-  --pink:#fbe3ea;--peach:#fde9d6;--mint:#dff3ea;--yel:#fff3cf;--blue:#e3ecff;
-  --ok:#14a06b;--warn:#e08a00;--bad:#e5484d;
+  --bg:#f4f6fb;--surface:#fff;--ink:#101828;--ink2:#344054;--sub:#667085;--line:#e6e9f0;--line2:#eef0f5;
+  --pri:#2f54eb;--pri-d:#1d3fd1;--pri-soft:#eef2ff;--pri-line:#d9e1ff;
+  --ok:#12a26a;--ok-soft:#e9f8f1;--warn:#d97706;--warn-soft:#fff6e8;--bad:#e5484d;--bad-soft:#fdeeee;
+  --navy:#111a3d;
+  --sh1:0 1px 2px rgba(16,24,40,.05);--sh2:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);
-  background:linear-gradient(160deg,var(--bg1),#f7f3ff 40%,var(--bg2));background-attachment:fixed;font-size:16px;line-height:1.55}
-button{font-family:inherit;cursor:pointer;border:0}
-input,textarea,select{font-family:inherit;font-size:16px}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 110px}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 112px}
 .hidden{display:none!important}
-h1{font-size:24px;margin:4px 0 2px}
-h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h1{font-size:24px;margin:2px 0 4px;letter-spacing:-.03em;font-weight:800}
+h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.02em}
 .muted{color:var(--sub);font-size:14px}
-.card{background:var(--card);backdrop-filter:blur(8px);border:1px solid #fff;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 8px 30px #6b4fd418}
-.card.pink{background:linear-gradient(135deg,#fde7ee,#f3e8ff)}
-.card.peach{background:linear-gradient(135deg,var(--peach),#fff4e8)}
-.card.mint{background:linear-gradient(135deg,var(--mint),#effaf5)}
-.card.yel{background:linear-gradient(135deg,var(--yel),#fff9e8)}
-.card.blue{background:linear-gradient(135deg,var(--blue),#f1f5ff)}
-.card.lav{background:linear-gradient(135deg,#ece6ff,#f6f2ff)}
-.inner{background:#ffffffd9;border-radius:16px;padding:12px 14px;margin:8px 0}
-.btn{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;border-radius:999px;padding:15px 18px;font-size:17px;font-weight:700;width:100%;box-shadow:0 8px 20px #3b2bf044}
-.btn:disabled{opacity:.5}
-.btn2{background:#fff;color:var(--ink);border-radius:999px;padding:12px 16px;font-size:15px;font-weight:600;border:1px solid var(--line);width:100%}
-.btn.small,.btn2.small{width:auto;padding:8px 14px;font-size:14px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0}
+/* 카드 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px 0;box-shadow:var(--sh1)}
+.card.pink,.card.peach,.card.mint,.card.yel,.card.blue{box-shadow:var(--sh1),inset 3px 0 0 var(--ac)}
+.card.pink{--ac:#e05a8a}.card.peach{--ac:#e8893c}.card.mint{--ac:var(--ok)}.card.yel{--ac:#e0b020}.card.blue{--ac:var(--pri)}
+.card.lav{background:linear-gradient(180deg,#f5f7ff,#fff 70%);border-color:var(--pri-line)}
+.inner{background:#f8f9fc;border:1px solid var(--line2);border-radius:12px;padding:11px 14px;margin:8px 0;font-size:15px}
+/* 버튼 */
+.btn{background:var(--pri);color:#fff;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;width:100%;box-shadow:0 1px 2px rgba(16,24,40,.08),0 6px 16px rgba(47,84,235,.25);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
+.btn:hover{background:var(--pri-d)}.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.45}
+.btn2{background:#fff;color:var(--ink2);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600;border:1px solid var(--line);width:100%;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s}
+.btn2:hover{background:#f8f9fc}
+.btn.small,.btn2.small{width:auto;padding:8px 13px;font-size:14px;border-radius:10px}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--sub)}
-.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;background:var(--soft);color:var(--pri)}
-.tag.s1{background:#fde4ea;color:#c2185b}.tag.s2{background:#e2f5ec;color:#0d8a59}.tag.s3{background:#fff0cc;color:#a86a00}.tag.s4{background:#e6ecff;color:#2f55d4}
-.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat3 div{background:#fff;border-radius:14px;padding:10px;text-align:center}
-.stat3 b{display:block;font-size:22px;color:var(--pri)}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--ink2)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--pri-soft);color:var(--pri)}
+.tag.s1{background:#fdecf2;color:#c0336b}.tag.s2{background:var(--ok-soft);color:#0b7a50}.tag.s3{background:var(--warn-soft);color:#a85b00}.tag.s4{background:var(--pri-soft);color:var(--pri)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--pri-soft);color:var(--pri)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat3 div{background:#f8f9fc;border:1px solid var(--line2);border-radius:12px;padding:12px 8px;text-align:center}
+.stat3 b{display:block;font-size:21px;color:var(--ink);letter-spacing:-.02em}
 .stat3 span{font-size:12px;color:var(--sub)}
+/* 홈 상단 */
+.hero{background:radial-gradient(120% 140% at 100% 0%,#3a5cff 0%,#2441c9 45%,#16205a 100%);color:#fff;border:0;box-shadow:0 10px 30px rgba(36,65,201,.28);padding:22px}
+.hero .muted,.hero .eyebrow{color:#c9d3ff}
+.hero .big-num{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.hero .bar{background:rgba(255,255,255,.18)}
+.hero .bar i{background:#fff}
+.hero .btn{background:#fff;color:var(--navy);box-shadow:none}
+.hero .btn:hover{background:#eef2ff}
+.hero .btn2{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.hero .btn2:hover{background:rgba(255,255,255,.18)}
+.dday{background:var(--navy);color:#fff;border-radius:10px;padding:6px 11px;font-weight:800;font-size:14px;letter-spacing:-.01em}
+/* 오늘의 연습 */
+.today-list{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}
+.today-list div{display:flex;gap:10px;align-items:center;font-size:14px;padding:9px 12px;border-radius:10px;background:#f8f9fc;border:1px solid var(--line2)}
+.today-list div.done{color:var(--sub);text-decoration:line-through}
+.today-list i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.today-list div.done i{background:var(--ok);border-color:var(--ok)}
 /* 질문 번호판 */
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
-.qcell{background:#fff;border-radius:14px;padding:8px 6px;min-height:64px;text-align:left;font-size:12px;color:var(--sub);position:relative;border:1px solid transparent}
-.qcell b{display:block;font-size:16px;color:var(--ink)}
-.qcell.ok{background:#e2f5ec;border-color:#bfe8d4}
-.qcell.again{background:#fff0e0;border-color:#ffd9ad}
-.qcell .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:12px}
+.qcell{background:#fff;border-radius:12px;padding:9px 10px;min-height:66px;text-align:left;font-size:12px;color:var(--sub);position:relative;border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.qcell:hover{border-color:var(--pri-line);box-shadow:var(--sh2)}
+.qcell b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.qcell.ok{background:var(--ok-soft);border-color:#c5ebd9}
+.qcell.again{background:var(--warn-soft);border-color:#fbdcae}
+.qcell .dot{position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--line)}
 .qcell.ok .dot{background:var(--ok)}.qcell.again .dot{background:var(--warn)}
 /* 아래 탭 */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(600px,calc(100% - 20px));background:#ffffffe8;backdrop-filter:blur(12px);border-radius:26px;display:flex;padding:6px;box-shadow:0 10px 30px #4a35c533;z-index:20}
-.tabs button{flex:1;background:none;border-radius:20px;padding:8px 0 6px;font-size:12px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
-.tabs button .ic{font-size:21px;line-height:1}
-.tabs button.on{background:#e6defe;color:var(--pri)}
-/* 설정 스위치 */
-.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee8ff}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;display:flex;padding:6px;box-shadow:0 12px 32px rgba(16,24,40,.12);z-index:20}
+.tabs button{flex:1;background:none;border-radius:14px;padding:7px 0 6px;font-size:11.5px;font-weight:600;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s,background .15s}
+.tabs button svg.i{width:22px;height:22px}
+.tabs button.on{color:var(--pri);background:var(--pri-soft)}
+/* 설정 */
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line2)}
 .set:last-child{border-bottom:0}
-.set small{display:block;color:var(--sub);font-size:12px}
-.sw{position:relative;width:50px;height:30px;flex:none}
+.set b{font-weight:600;font-size:15px}
+.set small{display:block;color:var(--sub);font-size:12.5px}
+.set select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.sw{position:relative;width:46px;height:28px;flex:none}
 .sw input{display:none}
-.sw span{position:absolute;inset:0;background:#d9d4ea;border-radius:99px;transition:.2s}
-.sw span:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
+.sw span{position:absolute;inset:0;background:#d0d5dd;border-radius:99px;transition:.2s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(16,24,40,.2)}
 .sw input:checked+span{background:var(--pri)}
-.sw input:checked+span:after{left:23px}
+.sw input:checked+span:after{left:21px}
 /* 연습 화면 */
-.stage{position:fixed;inset:0;background:linear-gradient(160deg,#efe8ff,#e7e0ff 60%,#ddd5ff);z-index:30;overflow:auto}
-.stage .wrap{padding-bottom:40px}
-.qcard{border-radius:30px;padding:28px 20px 26px;text-align:center;background:linear-gradient(135deg,#fde6ee,#efe6ff);box-shadow:0 14px 40px #6b4fd422;position:relative}
-.qcard.alt{background:linear-gradient(135deg,#e6e0ff,#d9d0ff)}
-.avatar{width:84px;height:84px;border-radius:50%;background:#1d1b2e;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;border:4px solid #fff;box-shadow:0 6px 18px #0002}
-.status{font-size:13px;color:var(--sub);margin:10px 0 6px;font-weight:600}
-.qtext{font-size:23px;font-weight:800;line-height:1.4;word-break:keep-all;margin:4px 0 14px}
+.stage{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto}
+.stwrap{max-width:1000px;margin:0 auto;padding:16px 16px 28px}
+.sthead{padding:18px 20px 20px;margin-top:0}
+.sthrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--sub);font-weight:600}
+.stclock b{color:var(--pri);font-weight:800}
+.stprog{height:4px;background:var(--line2);border-radius:4px;overflow:hidden;margin:12px 0 14px}
+.stprog i{display:block;height:100%;width:0;background:var(--pri);border-radius:4px;transition:width .4s}
+.qtext{font-size:22px;font-weight:800;line-height:1.45;word-break:keep-all;letter-spacing:-.03em;margin:0}
 .qtext.blur{filter:blur(9px);user-select:none}
-.ringbox{position:relative;width:132px;height:132px;margin:8px auto 0}
+.kwrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.kwrow .k{background:var(--navy);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+.stbody{display:grid;gap:12px;grid-template-columns:1fr}
+.stbody.withcam{grid-template-columns:1fr}
+@media(min-width:760px){.stbody.withcam{grid-template-columns:1.35fr 1fr}.qtext{font-size:24px}}
+.campane{position:relative;border-radius:var(--r);overflow:hidden;background:#0b1020;min-height:220px;box-shadow:var(--sh2)}
+.campane video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);max-height:60vh}
+@media(max-width:759px){.campane video{max-height:34vh}}
+.campane .gz{position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;color:#fff;padding:5px 11px;border-radius:999px;background:rgba(11,16,32,.62);backdrop-filter:blur(6px);display:flex;gap:7px;align-items:center}
+.gz i{width:8px;height:8px;border-radius:50%;background:#98a2b3;display:inline-block}
+.campane .capt{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;font-size:14px;text-align:center;padding:8px 12px;border-radius:10px;background:rgba(11,16,32,.62);backdrop-filter:blur(6px);min-height:0}
+.campane .capt:empty{display:none}
+.anspane{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px}
+.who{display:flex;align-items:center;gap:10px;align-self:stretch}
+.avatar{width:42px;height:42px;border-radius:12px;background:var(--pri-soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.avatar svg.i{width:22px;height:22px}
+.avatar .a-rec{display:none}
+.avatar[data-st=rec]{background:var(--bad-soft);color:var(--bad)}
+.avatar[data-st=rec] .a-ask{display:none}.avatar[data-st=rec] .a-rec{display:block}
+.avatar[data-st=ask]::after,.avatar[data-st=rec]::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:2px solid currentColor;opacity:.35;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.92);opacity:.5}100%{transform:scale(1.15);opacity:0}}
+.panel{display:flex;gap:8px;align-self:stretch;margin-bottom:14px}
+.seat{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--sub);padding:10px 4px;border-radius:12px;border:1px solid var(--line2);background:#f8f9fc;transition:all .2s;opacity:.55}
+.seat .face{width:38px;height:38px;border-radius:50%;background:#e4e7ec;color:#98a2b3;display:flex;align-items:center;justify-content:center;position:relative;transition:all .2s}
+.seat.on{opacity:1;background:#fff;border-color:var(--c,var(--pri-line));color:var(--ink);box-shadow:var(--sh1)}
+.seat.on .face{background:var(--c);color:#fff}
+.seat.talk .face::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--c);animation:pulse 1.4s ease-out infinite}
+.status{font-size:14px;color:var(--ink2);font-weight:600;text-align:left}
+.ringbox{position:relative;width:150px;height:150px;margin:18px auto 4px}
 .ringbox svg{transform:rotate(-90deg)}
-.ringbox .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--pri)}
-.ringbox .mid small{font-size:12px;color:var(--sub);font-weight:600}
-.live{font-size:14px;color:var(--sub);min-height:44px;margin-top:10px;word-break:keep-all}
-.ctrl{display:flex;justify-content:center;align-items:center;gap:22px;margin:22px 0 8px}
-.round{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 6px 16px #4a35c522;font-size:20px}
-.round+small,.ctrl small{display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
-.big{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--pri),#4f3cff);color:#fff;font-weight:800;font-size:19px;box-shadow:0 12px 26px #3b2bf066}
-.big:disabled{opacity:.45}
-.cam{position:fixed;right:14px;top:14px;width:118px;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px #0003;background:#000;z-index:35}
-.cam video{width:100%;display:block;transform:scaleX(-1)}
-.cam .gz{position:absolute;left:0;right:0;bottom:0;font-size:11px;color:#fff;padding:4px 6px;background:#0008;display:flex;gap:5px;align-items:center}
-.gz i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
-.count{position:absolute;top:16px;right:18px;background:#1d1b2e;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.ringbox .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:var(--ink);letter-spacing:-.03em}
+.ringbox .mid small{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:0}
+.live{font-size:14px;color:var(--sub);min-height:44px;margin-top:8px;word-break:keep-all;align-self:stretch;background:#f8f9fc;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;text-align:left}
+.live:empty::before{content:"말하면 여기에 글로 나와요";color:#98a2b3}
+.ctrl{display:flex;justify-content:center;align-items:flex-start;gap:28px;margin:20px 0 6px}
+.ctrl>div{display:flex;flex-direction:column;align-items:center}
+.round{width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);display:flex;align-items:center;justify-content:center;color:var(--ink2);transition:background .15s}
+.round:hover{background:#f8f9fc}
+.round:disabled{opacity:.4}
+.ctrl small{display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:7px;font-weight:600}
+.big{width:88px;height:88px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 24px rgba(47,84,235,.35);transition:background .15s,transform .1s}
+.big:hover{background:var(--pri-d)}.big:active{transform:scale(.97)}
+.big:disabled{opacity:.4}
+.stquit{display:flex;justify-content:center;margin-top:8px}
 /* 결과 */
-.wave{background:linear-gradient(90deg,var(--pri),#5a48ff);border-radius:999px;padding:10px 16px;color:#fff;display:flex;align-items:center;gap:12px}
+.wave{background:var(--navy);border-radius:14px;padding:10px 14px;color:#fff;display:flex;align-items:center;gap:12px}
 .wave audio{flex:1;height:34px}
-.bar{height:10px;background:#e2dcf7;border-radius:9px;overflow:hidden;margin:8px 0 4px;position:relative}
-.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}
-.bar em{position:absolute;top:-3px;width:3px;height:16px;background:var(--bad);border-radius:2px}
-.tip{background:#fff;border-radius:16px;padding:11px 14px;margin:8px 0;display:flex;gap:10px;font-size:15px}
+.bar{height:8px;background:var(--line2);border-radius:8px;overflow:hidden;margin:8px 0 4px;position:relative}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:8px}
+.bar em{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);border-radius:2px}
+.tip{background:#f8f9fc;border:1px solid var(--line2);border-radius:12px;padding:10px 13px;margin:7px 0;display:flex;gap:10px;font-size:14.5px}
 .tip .e{flex:none}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff;resize:vertical}
-.selfbtn{border-radius:22px;padding:22px 10px;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.selfbtn.a{background:#fde9c9;color:#7a4d00}.selfbtn.b{background:#cfeee0;color:#0b6b46}
+.hic{width:34px;height:34px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
+.tdot{width:8px;height:8px;border-radius:50%;margin-top:8px;background:var(--warn)}.tdot.ok{background:var(--ok)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;resize:vertical;line-height:1.6}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--pri-line);border-color:var(--pri)}
+.selfbtn{border-radius:16px;padding:18px 10px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid transparent}
+.selfbtn svg.i{width:26px;height:26px}
+.selfbtn.a{background:var(--warn-soft);color:#9a4f00;border-color:#fbdcae}.selfbtn.b{background:var(--ok-soft);color:#0b7a50;border-color:#c5ebd9}
 .score{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.score div{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--sub)}
-.score b{display:block;font-size:20px;color:var(--pri)}
+.score div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;font-size:12px;color:var(--sub)}
+.score b{display:block;font-size:21px;color:var(--ink)}
 ul.clean{margin:4px 0;padding-left:20px}
 ul.clean li{margin:3px 0}
-details{background:#ffffffb0;border-radius:16px;padding:10px 14px;margin:8px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 summary{font-weight:700;cursor:pointer}
-.metric{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.metric span{background:#fff;border-radius:10px;padding:5px 9px;font-size:13px}
-.banner{background:#fff6d6;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px}
-.banner.err{background:#ffe3e3}
-.spin{display:inline-block;width:16px;height:16px;border:3px solid #c9bff8;border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
+.metric{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.metric span{background:#f8f9fc;border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font-size:13px;color:var(--ink2)}
+.banner{background:var(--warn-soft);border:1px solid #fbdcae;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
+.banner.err{background:var(--bad-soft);border-color:#f8cfd0}
+.ban{background:var(--bad-soft);border:1px solid #f6c3c5;border-radius:14px;padding:14px;margin:12px 0}
+.ban h2{color:#b42318;margin-bottom:6px}
+.ban .it{background:#fff;border-radius:10px;padding:9px 12px;margin:6px 0;font-size:14px}
+.ban .it b{color:#b42318}
+.kwedit{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kwedit input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:center;font-weight:700;background:#fff;min-width:0}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid var(--pri-line);border-top-color:var(--pri);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.login{max-width:420px;margin:8vh auto 0}
-.login input{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);margin:6px 0 10px;background:#fff}
-.rec{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0}
-.rec .q{font-weight:700}
-.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#1d1b2e;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:99;max-width:90%}
-table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:14px;overflow:hidden}
-table.t th,table.t td{padding:8px;border-bottom:1px solid #f0ecff;text-align:left;vertical-align:top}
-table.t th{background:#f3efff;font-size:13px}
+/* 로그인 */
+.login{max-width:400px;margin:9vh auto 0}
+.logo{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;background:radial-gradient(120% 140% at 100% 0%,#3a5cff,#16205a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(36,65,201,.3)}
+.logo svg.i{width:30px;height:30px}
+.login label{font-size:13px;font-weight:600;color:var(--ink2)}
+.login input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);margin:6px 0 12px;background:#fff}
+.rec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:8px 0;box-shadow:var(--sh1)}
+.rec .q{font-weight:700;letter-spacing:-.02em}
+.rec .row{justify-content:flex-end}.rec .row>*{flex:none}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90%;box-shadow:var(--sh2)}
+table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+table.t th,table.t td{padding:10px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.t th{font-size:12px;color:var(--sub);font-weight:600;background:#f8f9fc}
+table.t tr[data-n]:hover{background:#f8f9fc}
+/* 성장 그래프 */
+.gwrap{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+@media(max-width:520px){.gwrap{grid-template-columns:1fr}}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;background:#fff;position:relative}
+.gcard .gt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub);font-weight:600}
+.gcard .gt b{font-size:20px;color:var(--ink);letter-spacing:-.02em}
+.gcard .gt em{font-style:normal;font-size:12px;font-weight:700}
+.gcard svg{width:100%;height:auto;display:block;overflow:visible}
+.gcard .tipbox{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;padding:5px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-120%);display:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="ic-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="ic-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="ic-skip" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="ic-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="ic-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
+</svg>
 
 <!-- ============ 로그인 ============ -->
 <div id="vLogin" class="wrap hidden">
   <div class="login">
-    <div style="font-size:52px;text-align:center">🎙️</div>
+    <div class="logo"><svg class="i"><use href="#ic-mic"/></svg></div>
     <h1 style="text-align:center">면접 연습</h1>
     <p class="muted" style="text-align:center;margin-top:0">선생님께 받은 이름과 비밀번호로 들어와요.</p>
-    <div class="card">
+    <div class="card" style="padding:22px">
       <div id="loginStudent">
-        <label class="muted">이름</label>
+        <label>이름</label>
         <input id="inName" autocomplete="username" placeholder="예: 홍길동">
-        <label class="muted">비밀번호</label>
+        <label>비밀번호</label>
         <input id="inPw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="숫자 4자리">
         <button class="btn" id="btnLogin">들어가기</button>
       </div>
       <div id="loginTeacher" class="hidden">
-        <label class="muted">선생님 비밀번호</label>
+        <label>선생님 비밀번호</label>
         <input id="inTpw" type="password" placeholder="선생님 비밀번호">
         <button class="btn" id="btnTLogin">선생님 화면 열기</button>
       </div>
-      <p id="loginMsg" class="muted" style="color:var(--bad)"></p>
+      <p id="loginMsg" class="muted" style="color:var(--bad);margin-bottom:0"></p>
     </div>
     <p style="text-align:center"><button class="btn2 small" id="btnSwitchLogin">선생님이세요?</button></p>
   </div>
@@ -161,82 +260,80 @@ table.t th{background:#f3efff;font-size:13px}
 
     <!-- 홈 -->
     <section id="tHome">
-      <div class="row" style="align-items:flex-start">
+      <div class="row" style="align-items:flex-end;margin-bottom:6px">
         <div>
-          <div class="muted" id="hSchool"></div>
+          <div class="eyebrow" id="hSchool"></div>
           <h1 id="hHello">오늘도 한 질문씩</h1>
         </div>
-        <div style="flex:none;text-align:right">
-          <span id="hDday" class="tag" style="font-size:14px;padding:5px 12px;background:var(--pri);color:#fff"></span>
-        </div>
+        <div style="flex:none"><span id="hDday" class="dday"></span></div>
       </div>
 
-      <div class="card lav">
-        <div class="row">
-          <div>
-            <div class="muted">말할 수 있는 질문</div>
-            <div style="font-size:30px;font-weight:800"><span id="hOk">0</span><span class="muted" style="font-size:18px"> / <span id="hTotal">0</span></span></div>
-          </div>
-          <div style="flex:none;font-size:56px">⭐</div>
-        </div>
+      <div class="card hero">
+        <div class="eyebrow">말할 수 있는 질문</div>
+        <div class="big-num"><span id="hOk">0</span><span style="font-size:20px;opacity:.6;font-weight:700"> / <span id="hTotal">0</span></span></div>
         <div class="bar"><i id="hBar" style="width:0"></i></div>
         <div class="muted" id="hWeek" style="font-size:13px"></div>
-        <div style="margin-top:14px"><button class="btn" id="btnStartNext">▶ 첫 질문부터 연습</button></div>
+        <div style="margin-top:16px"><button class="btn" id="btnStartNext">첫 질문부터 연습</button></div>
         <div class="row" style="margin-top:8px">
-          <button class="btn2" id="btnRandom">🎲 아무 질문이나 하나</button>
-          <button class="btn2" id="btnAsk">🗣️ 질문 직접 말하기</button>
+          <button class="btn2" id="btnRandom"><svg class="i"><use href="#ic-shuffle"/></svg>아무 질문이나</button>
+          <button class="btn2" id="btnAsk"><svg class="i"><use href="#ic-chat"/></svg>질문 직접 말하기</button>
         </div>
       </div>
 
+      <div class="card" id="todayCard"></div>
+
       <div class="card">
-        <div class="row"><h2 style="margin:0">질문 <span id="qCount" class="muted"></span></h2>
+        <div class="row"><h2 style="margin:0">질문 <span id="qCount" class="muted" style="font-weight:500"></span></h2>
           <div style="flex:none" class="muted">눌러서 연습</div></div>
-        <div class="chips" id="qFilter" style="margin-top:10px"></div>
+        <div class="chips" id="qFilter" style="margin-top:12px"></div>
         <div class="grid" id="qGrid"></div>
       </div>
 
       <div class="card">
-        <h2>⚙️ 설정</h2>
+        <h2><svg class="i"><use href="#ic-gear"/></svg>설정</h2>
         <div id="settings"></div>
       </div>
     </section>
 
     <!-- 모의면접 -->
     <section id="tMock" class="hidden">
-      <div class="muted">모의면접</div>
-      <div class="card lav" style="text-align:center">
-        <div style="font-size:60px">🎙️</div>
-        <h2 style="justify-content:center;font-size:21px">실전처럼 이어서 <span id="mN">7</span>문항</h2>
-        <p class="muted" style="margin:0">자기소개·지원동기로 시작해 마지막 할 말로 끝나요. 가운데 몇 문항은 <b>'다시 연습'으로 고른 질문</b>부터 나와요.</p>
+      <div class="eyebrow">모의면접</div>
+      <h1>실전처럼 이어서</h1>
+      <div class="card lav">
+        <h2 style="font-size:18px">실제 면접 시간에 맞춰 <span id="mN">7</span>문항</h2>
+        <p class="muted" style="margin:0">면접 시간을 고르면 질문 수가 정해져요. 자기소개·지원동기로 시작해 마지막 할 말로 끝나고, 가운데는 <b>'다시 연습'으로 고른 질문</b>부터 나와요.</p>
+        <div class="chips" id="mMin" style="margin-top:14px"></div>
         <div class="stat3">
           <div><b id="mN2">7</b><span>문항</span></div>
           <div><b id="mThink">5초</b><span>생각할 시간</span></div>
-          <div><b id="mTotal">약 10분</b><span>실전과 같게</span></div>
+          <div><b id="mTotal">10분</b><span>면접 시간</span></div>
         </div>
-        <p class="muted" style="font-size:13px">질문을 소리로 읽어 줌 → 생각 → 저절로 녹음 시작 → 다 말하면 가운데 버튼. 목표보다 30초 넘으면 저절로 다음 질문.</p>
-        <button class="btn" id="btnMock">▶ 모의면접 시작</button>
+        <p class="muted" style="font-size:13px">질문을 소리로 읽어 줌 → 생각 → 저절로 녹음 → 다 말하면 가운데 버튼. 한 답이 목표보다 30초 넘거나 면접 시간이 끝나면 저절로 넘어가요.</p>
+        <button class="btn" id="btnMock"><svg class="i"><use href="#ic-play"/></svg>모의면접 시작</button>
       </div>
       <div id="mockHistory"></div>
     </section>
 
     <!-- 알기 -->
     <section id="tKnow" class="hidden">
-      <div class="muted">알기</div>
-      <div class="chips" id="knowChips" style="margin:8px 0"></div>
+      <div class="eyebrow">알기</div>
+      <h1>알고 들어가기</h1>
+      <div class="chips" id="knowChips" style="margin:10px 0"></div>
       <div id="knowBody"></div>
     </section>
 
     <!-- 기록 -->
     <section id="tRec" class="hidden">
-      <div class="row"><div><div class="muted">기록</div><h1>내 연습 기록</h1></div>
-        <div style="flex:none"><button class="btn small" id="btnExport">파일로 저장</button></div></div>
-      <p class="muted" style="margin-top:0">질문마다 답한 글과 조언이 쌓여요. 선생님도 같은 기록을 볼 수 있어요.</p>
+      <div class="row" style="align-items:flex-end"><div><div class="eyebrow">기록</div><h1>내 연습 기록</h1></div>
+        <div style="flex:none"><button class="btn2 small" id="btnExport">파일로 저장</button></div></div>
+      <div class="card" id="growth"></div>
+      <p class="muted" style="margin:4px 0 0">질문마다 답한 글과 조언이 쌓여요. 선생님도 같은 기록을 볼 수 있어요.</p>
       <div id="recList"></div>
     </section>
 
     <!-- 쓰는 법 -->
     <section id="tHelp" class="hidden">
-      <div class="muted">쓰는 법</div>
+      <div class="eyebrow">쓰는 법</div>
       <h1>이렇게 써요</h1>
       <div id="helpBody"></div>
       <p style="text-align:center;margin-top:20px"><button class="btn2 small" id="btnLogout">로그아웃</button></p>
@@ -244,37 +341,54 @@ table.t th{background:#f3efff;font-size:13px}
   </div>
 
   <nav class="tabs">
-    <button data-tab="tHome" class="on"><span class="ic">🏠</span>홈</button>
-    <button data-tab="tMock"><span class="ic">🎙️</span>모의면접</button>
-    <button data-tab="tKnow"><span class="ic">💡</span>알기</button>
-    <button data-tab="tRec"><span class="ic">📒</span>기록</button>
-    <button data-tab="tHelp"><span class="ic">📖</span>쓰는 법</button>
+    <button data-tab="tHome" class="on"><svg class="i"><use href="#ic-home"/></svg>홈</button>
+    <button data-tab="tMock"><svg class="i"><use href="#ic-mic"/></svg>모의면접</button>
+    <button data-tab="tKnow"><svg class="i"><use href="#ic-book"/></svg>알기</button>
+    <button data-tab="tRec"><svg class="i"><use href="#ic-chart"/></svg>기록</button>
+    <button data-tab="tHelp"><svg class="i"><use href="#ic-help"/></svg>쓰는 법</button>
   </nav>
 </div>
 
 <!-- ============ 연습 무대 ============ -->
 <div id="vStage" class="stage hidden">
-  <div class="cam hidden" id="camBox"><video id="camVideo" playsinline muted></video><div class="gz"><i id="gzDot"></i><span id="gzText">준비 중</span></div></div>
-  <div class="wrap">
-    <div class="muted" id="stTitle" style="margin:6px 0 12px">연습</div>
-    <div class="qcard" id="qCard">
-      <span class="count hidden" id="stCount">1/7</span>
-      <div class="avatar" id="stAvatar">👁️</div>
-      <div class="status" id="stStatus">질문을 읽어 줍니다</div>
-      <div class="qtext" id="stQ"></div>
-      <div class="ringbox" id="ringBox">
-        <svg width="132" height="132"><circle cx="66" cy="66" r="56" stroke="#ffffffaa" stroke-width="10" fill="none"/>
-          <circle id="ring" cx="66" cy="66" r="56" stroke="#3b2bf0" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg>
-        <div class="mid"><span id="ringNum"></span><small id="ringSub"></small></div>
+  <div class="stwrap">
+    <div class="card sthead">
+      <div class="sthrow">
+        <div><span id="stTitle">연습</span> <span class="pill hidden" id="stCount" style="margin-left:6px">1/7</span></div>
+        <div class="stclock" id="stClock"></div>
       </div>
-      <div class="live" id="stLive"></div>
+      <div class="stprog"><i id="stProg"></i></div>
+      <div class="qtext" id="stQ"></div>
+      <div class="kwrow hidden" id="stKw"></div>
+    </div>
+    <div class="stbody" id="qCard">
+      <div class="campane hidden" id="camBox"><video id="camVideo" playsinline muted></video>
+        <div class="gz"><i id="gzDot"></i><span id="gzText">준비 중</span></div>
+        <div class="capt" id="stCapt"></div></div>
+      <div class="card anspane">
+        <div class="panel" id="stPanel">
+          <div class="seat" style="--c:#2f54eb"><span class="face"><svg class="i"><use href="#ic-user"/></svg></span>면접관 A</div>
+          <div class="seat" style="--c:#0e9384"><span class="face"><svg class="i"><use href="#ic-user"/></svg></span>면접관 B</div>
+          <div class="seat" style="--c:#c4320a"><span class="face"><svg class="i"><use href="#ic-user"/></svg></span>면접관 C</div>
+        </div>
+        <div class="who">
+          <div class="avatar" id="stAvatar"><svg class="i a-ask"><use href="#ic-user"/></svg><svg class="i a-rec"><use href="#ic-mic"/></svg></div>
+          <div class="status" id="stStatus">질문을 읽어 줍니다</div>
+        </div>
+        <div class="ringbox" id="ringBox">
+          <svg width="150" height="150"><circle cx="75" cy="75" r="56" stroke="#eef0f5" stroke-width="9" fill="none"/>
+            <circle id="ring" cx="75" cy="75" r="56" stroke="#2f54eb" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg>
+          <div class="mid"><span id="ringNum"></span><small id="ringSub"></small></div>
+        </div>
+        <div class="live" id="stLive"></div>
+      </div>
     </div>
     <div class="ctrl">
-      <div><button class="round" id="bReplay">🔊</button><small>다시 듣기</small></div>
+      <div><button class="round" id="bReplay" aria-label="다시 듣기"><svg class="i"><use href="#ic-volume"/></svg></button><small>다시 듣기</small></div>
       <button class="big" id="bDone">다 말함</button>
-      <div><button class="round" id="bSkip">⏭️</button><small>건너뛰기</small></div>
+      <div><button class="round" id="bSkip" aria-label="건너뛰기"><svg class="i"><use href="#ic-skip"/></svg></button><small>건너뛰기</small></div>
     </div>
-    <p style="text-align:center"><button class="btn2 small" id="bQuit">그만하고 결과 보기</button></p>
+    <div class="stquit"><button class="btn2 small" id="bQuit">그만하고 결과 보기</button></div>
   </div>
 </div>
 
@@ -299,7 +413,7 @@ const S = {
   token: localStorage.getItem('iv_token') || '',
   ttoken: sessionStorage.getItem('iv_ttoken') || '',
   data: null, filter: '전체', knowTab: '학교',
-  settings: Object.assign({ hideText: false, naturalVoice: true, camera: true, autoAI: true, target: 60, think: 5, mockN: 7, saveAudio: true }, JSON.parse(localStorage.getItem('iv_settings') || '{}'))
+  settings: Object.assign({ hideText: false, naturalVoice: true, camera: true, autoAI: true, target: 60, think: 5, mockN: 7, mockMin: 10, saveAudio: true }, JSON.parse(localStorage.getItem('iv_settings') || '{}'))
 };
 const saveSettings = () => localStorage.setItem('iv_settings', JSON.stringify(S.settings));
 const statusKey = () => 'iv_status_' + (S.data?.profile?.name || '');
@@ -402,7 +516,7 @@ function renderHome() {
   const week = recs.filter(r => new Date(r.time) > Date.now() - 7 * 864e5).length;
   $('#hWeek').textContent = `이번 주 ${week}번 연습했어요 · 다시 연습할 질문 ${qs.filter(q => st[q.id] === 'again').length}개`;
   const next = qs.find(q => st[q.id] !== 'ok');
-  $('#btnStartNext').textContent = next ? `▶ ${qs.indexOf(next) + 1}번 질문부터 연습` : '▶ 처음부터 다시 연습';
+  $('#btnStartNext').textContent = next ? `${qs.indexOf(next) + 1}번 질문부터 연습` : '처음부터 다시 연습';
   $('#btnStartNext').onclick = () => { const i = next ? qs.indexOf(next) : 0; runSession(qs.slice(i), 'single'); };
   $('#btnRandom').onclick = () => { const pool = qs.filter(q => st[q.id] !== 'ok'); const list = pool.length ? pool : qs; runSession([list[Math.floor(Math.random() * list.length)]], 'single'); };
   $('#btnAsk').onclick = () => runSession([{ id: 'ask_' + Date.now(), q: '', cat: '직접 질문', source: '직접 말한 질문', custom: true }], 'single');
@@ -414,6 +528,7 @@ function renderHome() {
   $('#qCount').textContent = shown.length + '개';
   $('#qGrid').innerHTML = shown.map(({ q, i }) => `<button class="qcell ${st[q.id] || ''}" data-i="${i}" title="${esc(q.q)}"><span class="dot"></span><b>${i + 1}</b>${esc(shortLabel(q))}</button>`).join('') || '<p class="muted">아직 질문이 없어요.</p>';
   $('#qGrid').querySelectorAll('button').forEach(b => b.onclick = () => openQuestion(+b.dataset.i));
+  renderToday();
   renderSettings();
 }
 
@@ -429,6 +544,41 @@ function parseDate(t) {
   return isNaN(r) ? null : r;
 }
 
+/* ---------- 오늘의 연습: 면접일까지 남은 질문을 날마다 나눠 준다 ---------- */
+function daysLeft() {
+  const iv = parseDate(S.data.profile.interviewDate);
+  return iv ? Math.round((iv - new Date(new Date().toDateString())) / 864e5) : null;
+}
+function todayPlan() {
+  const qs = questions(), st = getStatus(), d = daysLeft();
+  const day = new Date().toDateString(), key = 'iv_today_' + S.data.profile.name;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  if (saved.day === day && saved.ids && saved.ids.every(id => qs.some(q => q.id === id))) return { ids: saved.ids, d, per: saved.ids.length };
+  const left = qs.filter(q => st[q.id] !== 'ok');
+  const per = Math.max(3, Math.min(10, d && d > 0 ? Math.ceil(left.length / d) : 5));
+  let seed = [...day].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+  const rnd = () => (seed = seed * 1103515245 + 12345 >>> 0) / 4294967296;
+  const mix = a => a.map(x => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const pool = [...mix(left.filter(q => st[q.id] === 'again')), ...mix(left.filter(q => !st[q.id])), ...mix(qs.filter(q => st[q.id] === 'ok'))];
+  const ids = pool.slice(0, per).map(q => q.id);
+  localStorage.setItem(key, JSON.stringify({ day, ids }));
+  return { ids, d, per };
+}
+function renderToday() {
+  const qs = questions(); if (!qs.length) { $('#todayCard').classList.add('hidden'); return; }
+  $('#todayCard').classList.remove('hidden');
+  const p = todayPlan(), today = new Date().toDateString();
+  const doneQ = new Set((S.data.records || []).filter(r => new Date(r.time).toDateString() === today).map(r => r.question));
+  const list = p.ids.map(id => qs.find(q => q.id === id)).filter(Boolean);
+  const done = list.filter(q => doneQ.has(q.q)).length;
+  const msg = p.d > 0 ? `면접까지 ${p.d}일 · 하루 ${p.per}개씩이면 남은 질문을 모두 한 번씩 연습해요.` : p.d === 0 ? '오늘이 면접날이에요. 가볍게 몇 개만 소리 내어 말해 봐요.' : '면접 날짜를 선생님께 알려 주면 날짜에 맞춰 나눠 줘요.';
+  $('#todayCard').innerHTML = `<div class="row"><h2 style="margin:0"><svg class="i"><use href="#ic-cal"/></svg>오늘의 연습</h2><div style="flex:none"><span class="pill">${done} / ${list.length}</span></div></div>
+    <div class="muted" style="font-size:13px;margin-top:4px">${msg}</div>
+    <div class="today-list">${list.map(q => `<div class="${doneQ.has(q.q) ? 'done' : ''}"><i></i><span>${esc(q.q.length > 46 ? q.q.slice(0, 45) + '…' : q.q)}</span></div>`).join('')}</div>
+    <button class="btn2" id="btnToday"><svg class="i"><use href="#ic-play"/></svg>${done >= list.length ? '오늘 몫 끝! 한 번 더 하기' : '오늘 연습 시작'}</button>`;
+  $('#btnToday').onclick = () => { const rest = list.filter(q => !doneQ.has(q.q)); runSession(rest.length ? rest : list, 'single'); };
+}
+
 function shortLabel(q) {
   const t = q.q.replace(/[?？.]/g, '').replace(/(해\s?주(세요|시겠어요|실래요)|말해 보세요|설명해 보세요|무엇인가요|있나요|인가요)$/, '');
   return t.length > 14 ? t.slice(0, 13) + '…' : t;
@@ -438,11 +588,12 @@ function openQuestion(i) {
   const q = questions()[i];
   const d = document.createElement('div');
   d.className = 'stage';
-  d.innerHTML = `<div class="wrap"><div class="card pink" style="margin-top:12vh">
+  d.style.background = 'rgba(16,24,40,.45)';
+  d.innerHTML = `<div class="wrap"><div class="card" style="margin-top:12vh;box-shadow:var(--sh2)">
     <span class="tag ${SRC_CLASS[q.source] || ''}">${esc(q.source)}</span> <span class="tag">${esc(q.cat)}</span>
     <div style="font-size:21px;font-weight:800;margin:12px 0;word-break:keep-all">${i + 1}. ${esc(q.q)}</div>
-    ${q.basis ? `<div class="inner muted" style="font-size:14px">📌 근거: ${esc(q.basis)}</div>` : ''}
-    <button class="btn" id="oq1" style="margin-top:10px">▶ 이 질문 연습</button>
+    ${q.basis ? `<div class="inner muted" style="font-size:14px">근거: ${esc(q.basis)}</div>` : ''}
+    <button class="btn" id="oq1" style="margin-top:10px">이 질문 연습</button>
     <div class="row" style="margin-top:8px"><button class="btn2" id="oq2">여기부터 이어서</button><button class="btn2" id="oq3">닫기</button></div>
   </div></div>`;
   document.body.appendChild(d);
@@ -469,11 +620,17 @@ function renderSettings() {
 }
 
 /* ---------- 모의면접 ---------- */
+function mockCount() {
+  const per = S.settings.target + S.settings.think + 15;   // 한 문항: 답 + 생각 + 질문 듣기
+  return Math.max(3, Math.min(15, Math.round(S.settings.mockMin * 60 / per)));
+}
 function renderMock() {
-  const n = S.settings.mockN, think = S.settings.think, tgt = S.settings.target;
+  const n = mockCount(), think = S.settings.think;
   $('#mN').textContent = n; $('#mN2').textContent = n; $('#mThink').textContent = think + '초';
-  $('#mTotal').textContent = '약 ' + Math.round(n * (tgt + think + 15) / 60) + '분';
-  $('#btnMock').onclick = () => runSession(pickMock(n), 'mock');
+  $('#mTotal').textContent = S.settings.mockMin + '분';
+  $('#mMin').innerHTML = [5, 7, 10, 12, 15].map(m => `<button class="chip ${S.settings.mockMin === m ? 'on' : ''}" data-m="${m}">${m}분</button>`).join('') + '<span class="muted" style="font-size:12px;align-self:center;margin-left:4px">학교 면접 시간에 맞춰 골라요</span>';
+  $('#mMin').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.settings.mockMin = +b.dataset.m; saveSettings(); renderMock(); });
+  $('#btnMock').onclick = () => runSession(pickMock(n), 'mock', S.settings.mockMin * 60);
 }
 function pickMock(n) {
   const qs = questions(), st = getStatus();
@@ -490,7 +647,7 @@ function pickMock(n) {
 /* ---------- 알기 ---------- */
 function renderKnow() {
   const sc = S.data.school || {}, me = S.data.student || {};
-  const tabs = ['학교', '내 생기부', '답하는 틀', '당일 규칙', '자료'];
+  const tabs = ['학교', '내 생기부', '키워드 카드', '답하는 틀', '당일 규칙', '자료'];
   $('#knowChips').innerHTML = tabs.map(t => `<button class="chip ${t === S.knowTab ? 'on' : ''}">${t}</button>`).join('');
   $('#knowChips').querySelectorAll('button').forEach(b => b.onclick = () => { S.knowTab = b.textContent; renderKnow(); });
   const colors = ['blue', 'pink', 'mint', 'yel', 'peach', 'lav'];
@@ -499,30 +656,34 @@ function renderKnow() {
   if (S.knowTab === '학교') {
     if (!sc.cards) h = `<div class="card">아직 학교 정리가 없어요. 학교 자료를 넣은 뒤 아래 '자료' 칸에서 다시 읽기를 눌러 주세요.</div>`;
     else {
-      h += `<div class="card lav"><h2>🏫 ${esc(sc.schoolName || S.data.profile.school)}</h2><div style="font-size:17px;font-weight:700">"${esc(sc.oneLine || '')}"</div>
+      h += `<div class="card lav"><h2>${esc(sc.schoolName || S.data.profile.school)}</h2><div style="font-size:17px;font-weight:700">"${esc(sc.oneLine || '')}"</div>
         ${(sc.keywords || []).length ? `<div class="chips" style="margin-top:10px">${sc.keywords.map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div>` : ''}</div>`;
-      h += sc.cards.map((c, i) => `<div class="card ${colors[i % colors.length]}"><h2>${emo[c.tag] || '📌'} ${esc(c.title)}</h2><div class="inner">${esc(c.body)}</div></div>`).join('');
+      h += sc.cards.map((c, i) => `<div class="card ${colors[i % colors.length]}"><h2>${esc(c.title)}</h2><div class="inner">${esc(c.body)}</div></div>`).join('');
     }
   } else if (S.knowTab === '내 생기부') {
     if (!me.summary || !me.summary.length) h = `<div class="card">아직 생기부 정리가 없어요. 선생님께 생기부 파일을 학생 폴더의 '생기부'에 넣어 달라고 하세요.</div>`;
     else {
-      h += `<div class="card mint"><h2>💪 내 강점</h2>${(me.strengths || []).map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
-      if ((me.weak || []).length) h += `<div class="card peach"><h2>🔍 면접관이 파고들 곳</h2>${me.weak.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
-      h += `<div class="card blue"><h2>📒 생기부 핵심 활동</h2>${me.summary.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
+      h += `<div class="card mint"><h2>내 강점</h2>${(me.strengths || []).map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      if ((me.weak || []).length) h += `<div class="card peach"><h2>면접관이 파고들 곳</h2>${me.weak.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      h += `<div class="card blue"><h2>생기부 핵심 활동</h2>${me.summary.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
     }
+  } else if (S.knowTab === '키워드 카드') {
+    const kw = getKw(), qs = questions().filter(q => (kw[q.id] || []).some(Boolean));
+    h = `<div class="card blue"><h2><svg class="i"><use href="#ic-key"/></svg>문장 대신 낱말 세 개</h2><p class="muted" style="margin:0">답을 통째로 외우면 면접관이 바로 알아채요. 질문마다 떠올릴 낱말 세 개만 기억하고, 문장은 그 자리에서 만들어요. 연습 결과 화면에서 만들고 고칠 수 있어요.</p></div>` +
+      (qs.length ? qs.map(q => `<div class="card"><div style="font-weight:700;word-break:keep-all">${esc(q.q)}</div><div class="kwrow">${kw[q.id].filter(Boolean).map(k => `<span class="k">${esc(k)}</span>`).join('')}</div></div>`).join('') : '<div class="card muted">아직 키워드 카드가 없어요. 질문을 연습하고 AI 조언을 받으면 저절로 만들어져요.</div>');
   } else if (S.knowTab === '답하는 틀') {
-    h = `<div class="card blue"><h2>🎙️ 말하기 틀 (PREP)</h2><p class="muted" style="margin:0">주장 → 이유 → 사례 → 다시 주장. 문장을 외우지 말고 네 칸의 핵심 낱말만 떠올려요.</p>
+    h = `<div class="card blue"><h2>말하기 틀 (PREP)</h2><p class="muted" style="margin:0">주장 → 이유 → 사례 → 다시 주장. 문장을 외우지 말고 네 칸의 핵심 낱말만 떠올려요.</p>
       <div class="inner"><span class="tag">주장</span> 저는 ~라고 생각합니다. / 제가 ~한 이유는 ~입니다.</div>
       <div class="inner"><span class="tag s1">이유</span> 왜냐하면 ~이기 때문입니다.</div>
       <div class="inner"><span class="tag s2">사례</span> 실제로 저는 ~ 활동에서 ~을 했습니다. (생기부 활동 하나)</div>
       <div class="inner"><span class="tag s3">다시 주장</span> 그래서 저는 ~라고 판단하게 되었습니다. / 입학하면 ~하겠습니다.</div></div>
-      <div class="card yel"><h2>☀️ 모든 답 끝에 판단 한 줄</h2><div class="inner">"그래서 저는 ~라고 판단하게 되었습니다."</div><p class="muted" style="margin:0">사실만 늘어놓으면 면접관은 "그래서요?"라고 물어요. 끝에 내 생각 한 문장을 붙여요.</p></div>
-      <div class="card peach"><h2>😅 모르는 질문이 오면</h2><div class="inner">"죄송합니다. 이 부분은 준비하지 못했습니다. 다음 질문은 잘 답변하겠습니다."</div><p class="muted" style="margin:0">아는 척 지어내면 꼬리질문에서 무너져요. 솔직하게 말하고 바로 다음 질문에 집중해요.</p></div>`;
+      <div class="card yel"><h2>모든 답 끝에 판단 한 줄</h2><div class="inner">"그래서 저는 ~라고 판단하게 되었습니다."</div><p class="muted" style="margin:0">사실만 늘어놓으면 면접관은 "그래서요?"라고 물어요. 끝에 내 생각 한 문장을 붙여요.</p></div>
+      <div class="card peach"><h2>모르는 질문이 오면</h2><div class="inner">"죄송합니다. 이 부분은 준비하지 못했습니다. 다음 질문은 잘 답변하겠습니다."</div><p class="muted" style="margin:0">아는 척 지어내면 꼬리질문에서 무너져요. 솔직하게 말하고 바로 다음 질문에 집중해요.</p></div>`;
   } else if (S.knowTab === '당일 규칙') {
     const chk = ['입고 갈 옷을 정했다', '수험표·신분증을 챙겼다', '학교 이름과 내 이름을 말하지 않는 연습을 했다 (블라인드 면접)', '지원동기를 40초 안에 말할 수 있다', '생기부 핵심 활동 3개를 말할 수 있다', '학교 인재상 낱말을 2개 이상 말할 수 있다', '모르는 질문 대처 문장을 외웠다', '모의면접을 한 번 이상 끝까지 했다'];
     const saved = JSON.parse(localStorage.getItem('iv_chk_' + S.data.profile.name) || '{}');
-    h = `<div class="card mint"><h2>✅ 전날 밤 점검표</h2>${chk.map((c, i) => `<label class="inner" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-c="${i}" ${saved[i] ? 'checked' : ''} style="width:20px;height:20px">${esc(c)}</label>`).join('')}</div>
-      <div class="card lav"><h2>🚪 면접장 문 앞에서</h2>
+    h = `<div class="card mint"><h2>전날 밤 점검표</h2>${chk.map((c, i) => `<label class="inner" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-c="${i}" ${saved[i] ? 'checked' : ''} style="width:20px;height:20px">${esc(c)}</label>`).join('')}</div>
+      <div class="card lav"><h2>면접장 문 앞에서</h2>
       <div class="inner"><b>나를 한 문장으로</b><br><span class="muted">내 강점과 지원 이유를 한 문장으로 떠올려요.</span></div>
       <div class="inner"><b>태도</b><br><span class="muted">눈맞춤 · 들어갈 때 나올 때 인사 · 웃는 얼굴 · 끝까지 바른 자세</span></div>
       <div class="inner"><b>모든 답의 끝</b><br><span class="muted">"그래서 저는 ~라고 판단하게 되었습니다."</span></div></div>`;
@@ -530,10 +691,10 @@ function renderKnow() {
   } else {
     const src = [...(sc.sources || []).map(s => '학교: ' + s), ...(me.sources || []).map(s => '내 자료: ' + s)];
     const skip = [...(sc.skipped || []), ...(me.skipped || [])];
-    h = `<div class="card"><h2>📂 AI가 읽은 자료</h2>${src.length ? `<ul class="clean">${src.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="muted">아직 없어요.</p>'}
+    h = `<div class="card"><h2>AI가 읽은 자료</h2>${src.length ? `<ul class="clean">${src.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="muted">아직 없어요.</p>'}
       ${skip.length ? `<div class="banner">못 읽은 파일: ${skip.map(esc).join(', ')}</div>` : ''}
       <p class="muted">정리한 때: ${esc((sc.updated || '').slice(0, 10))} ${me.updated ? '· 생기부 ' + esc(me.updated.slice(0, 10)) : ''}</p>
-      <button class="btn2" onclick="prepare(true)">🔄 자료 다시 읽고 질문 새로 만들기</button></div>`;
+      <button class="btn2" onclick="prepare(true)">자료 다시 읽고 질문 새로 만들기</button></div>`;
   }
   $('#knowBody').innerHTML = h;
 }
@@ -541,11 +702,12 @@ function renderKnow() {
 /* ---------- 기록 ---------- */
 function renderRecords() {
   const recs = S.data.records || [];
+  drawGrowth($('#growth'), recs, '내 성장 그래프');
   $('#recList').innerHTML = recs.length ? recs.map((r, i) => `<div class="rec">
       <div class="muted" style="font-size:12px">${fmtTime(r.time)} · ${r.seconds}초 ${r.selfCheck ? '· ' + esc(r.selfCheck) : ''} ${r.score ? '· AI ' + esc(r.score) : ''}</div>
       <div class="q">${esc(r.question)}</div>
-      <details><summary>내 답과 조언</summary><div class="inner">${esc(r.answer || '(받아쓴 글 없음)')}</div>${r.advice ? `<div class="inner">💡 ${esc(r.advice)}</div>` : ''}${r.ai ? aiHtml(r.ai, true) : ''}</details>
-      <div class="row" style="margin-top:6px">${r.audioId ? `<button class="btn2 small" data-play="${i}">▶ 듣기</button>` : ''}<button class="btn2 small" data-del="${i}">지우기</button></div>
+      <details><summary>내 답과 조언</summary><div class="inner">${esc(r.answer || '(받아쓴 글 없음)')}</div>${r.advice ? `<div class="inner">${esc(r.advice)}</div>` : ''}${r.ai ? aiHtml(r.ai, true) : ''}</details>
+      <div class="row" style="margin-top:6px">${r.audioId ? `<button class="btn2 small" data-play="${i}"><svg class="i"><use href="#ic-play"/></svg>듣기</button>` : ''}<button class="btn2 small" data-del="${i}">지우기</button></div>
     </div>`).join('') : '<div class="card muted">아직 기록이 없어요. 홈에서 첫 질문을 연습해 보세요.</div>';
   $('#recList').querySelectorAll('[data-play]').forEach(b => b.onclick = () => playRemote('myAudio', recs[b.dataset.play].audioId, b, S.token));
   $('#recList').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -567,24 +729,24 @@ async function playRemote(action, audioId, btn, token) {
     const a = await api(action, { audioId }, token);
     const bytes = Uint8Array.from(atob(a.data), c => c.charCodeAt(0));
     const au = new Audio(URL.createObjectURL(new Blob([bytes], { type: a.mime })));
-    au.play(); btn.textContent = '▶ 재생 중';
-    au.onended = () => { btn.textContent = '▶ 듣기'; btn.disabled = false; };
-  } catch (e) { toast(e.message); btn.textContent = '▶ 듣기'; btn.disabled = false; }
+    au.play(); btn.textContent = '재생 중';
+    au.onended = () => { btn.textContent = '듣기'; btn.disabled = false; };
+  } catch (e) { toast(e.message); btn.textContent = '듣기'; btn.disabled = false; }
 }
 
 /* ---------- 쓰는 법 ---------- */
 function renderHelp() {
   const items = [
-    ['🌐', '크롬으로 연다', '휴대폰·태블릿·노트북 모두 크롬(아이폰은 사파리)에서 열어요. 카메라와 마이크를 "허용"해야 해요.'],
-    ['🔊', '질문은 소리로 나온다', '질문을 읽어 준 뒤 생각할 시간이 지나면 저절로 녹음이 시작돼요. 다 말하면 가운데 "다 말함"을 눌러요.'],
-    ['📝', '받아쓰기는 고쳐도 된다', '말한 내용이 글로 바뀌어요. 틀린 글자는 고친 뒤 AI 조언을 받으면 더 정확해요.'],
-    ['🤖', '답한 뒤 AI 조언과 모범 답안', 'AI가 내 생기부와 학교 자료를 보고 잘한 점, 고칠 점, 모범 답안, 꼬리질문을 줘요.'],
-    ['👀', '눈맞춤·자세 확인', '카메라로 정면을 보는 시간과 몸 흔들림을 세요. 영상은 저장하지 않아요. 처음 한 번 설정에서 "내 정면 맞추기"를 해요.'],
-    ['🔁', '스스로 고르기', '"다시 연습할래요"를 고른 질문은 모의면접에 먼저 나와요. "이제 말할 수 있어요"가 쌓이면 별이 차요.'],
-    ['🗣️', '질문 직접 말하기', '선생님이나 친구가 옆에서 질문을 말하면 그 질문으로 연습할 수 있어요.'],
-    ['👩‍🏫', '선생님도 본다', '연습 기록과 녹음은 선생님이 볼 수 있어요. 녹음을 보내기 싫으면 설정에서 꺼요.']
+    ['help', '크롬으로 연다', '휴대폰·태블릿·노트북 모두 크롬(아이폰은 사파리)에서 열어요. 카메라와 마이크를 "허용"해야 해요.'],
+    ['volume', '질문은 소리로 나온다', '질문을 읽어 준 뒤 생각할 시간이 지나면 저절로 녹음이 시작돼요. 다 말하면 가운데 "다 말함"을 눌러요.'],
+    ['book', '받아쓰기는 고쳐도 된다', '말한 내용이 글로 바뀌어요. 틀린 글자는 고친 뒤 AI 조언을 받으면 더 정확해요.'],
+    ['chat', '답한 뒤 AI 조언과 모범 답안', 'AI가 내 생기부와 학교 자료를 보고 잘한 점, 고칠 점, 모범 답안, 꼬리질문을 줘요.'],
+    ['user', '눈맞춤·자세 확인', '카메라로 정면을 보는 시간과 몸 흔들림을 세요. 영상은 저장하지 않아요. 처음 한 번 설정에서 "내 정면 맞추기"를 해요.'],
+    ['redo', '스스로 고르기', '"다시 연습할래요"를 고른 질문은 모의면접에 먼저 나와요. "이제 말할 수 있어요"가 쌓이면 별이 차요.'],
+    ['mic', '질문 직접 말하기', '선생님이나 친구가 옆에서 질문을 말하면 그 질문으로 연습할 수 있어요.'],
+    ['chart', '선생님도 본다', '연습 기록과 녹음은 선생님이 볼 수 있어요. 녹음을 보내기 싫으면 설정에서 꺼요.']
   ];
-  $('#helpBody').innerHTML = `<div class="card lav">${items.map(([e, t, s]) => `<div class="inner" style="display:flex;gap:12px"><div style="font-size:24px">${e}</div><div><b>${t}</b><div class="muted">${s}</div></div></div>`).join('')}</div>`;
+  $('#helpBody').innerHTML = `<div class="card lav">${items.map(([e, t, s]) => `<div class="inner" style="display:flex;gap:12px;align-items:flex-start"><span class="hic"><svg class="i"><use href="#ic-${e}"/></svg></span><div><b>${t}</b><div class="muted">${s}</div></div></div>`).join('')}</div>`;
 }
 
 /* =========================================================
@@ -593,14 +755,27 @@ function renderHelp() {
 /* 자연스러운 목소리(Gemini 음성): 서버가 만들고 드라이브에 저장해 둔 소리를 받아 재생.
    실패하면 브라우저 기본 목소리로 읽는다. */
 const TTS = { cache: new Map(), player: new Audio(), unlocked: false };
-function ttsFetch(text) {
+/* 면접관 세 명 (서버 비밀설정 TTS_VOICES 순서와 같음: Charon, Algieba, Kore) */
+const PANEL = [{ name: '면접관 A', color: '#2f54eb' }, { name: '면접관 B', color: '#0e9384' }, { name: '면접관 C', color: '#c4320a' }];
+function ttsFetch(text, voice = 0) {
   if (!text || !S.token) return Promise.resolve(null);
-  if (!TTS.cache.has(text)) {
-    TTS.cache.set(text, api('tts', { text }).then(r => `data:${r.mime};base64,${r.data}`).catch(() => { TTS.cache.delete(text); return null; }));
+  const k = voice + '|' + text;
+  if (!TTS.cache.has(k)) {
+    TTS.cache.set(k, api('tts', { text, voice }).then(r => `data:${r.mime};base64,${r.data}`).catch(() => { TTS.cache.delete(k); return null; }));
   }
-  return TTS.cache.get(text);
+  return TTS.cache.get(k);
 }
-function ttsPrefetch(text) { if (S.settings.naturalVoice) ttsFetch(text); }
+function ttsPrefetch(q) { if (S.settings.naturalVoice && q && !q.custom) ttsFetch(q.q, q._v || 0); }
+/** 질문마다 면접관을 고른다. 바로 앞과 같은 사람은 피한다. 꼬리질문은 미리 정해진 사람(앞 질문 면접관) */
+function assignPanel(list, prev = -1) {
+  list.forEach(q => {
+    if (q._v === undefined) { const c = [0, 1, 2].filter(v => v !== prev); q._v = c[Math.floor(Math.random() * c.length)]; }
+    prev = q._v;
+  });
+}
+function showPanel(v, speaking) {
+  document.querySelectorAll('#stPanel .seat').forEach((s, i) => { s.classList.toggle('on', i === v); s.classList.toggle('talk', i === v && speaking); });
+}
 // 휴대폰은 사용자가 누른 순간에 한 번 재생해 둬야 나중에 소리를 낼 수 있다
 document.addEventListener('pointerdown', () => {
   if (TTS.unlocked) return; TTS.unlocked = true;
@@ -612,12 +787,11 @@ function stopSpeak() {
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
 
-async function speak(text) {
+async function speak(text, voice = 0) {
   if (!text) return;
   stopSpeak();
   if (S.settings.naturalVoice) {
-    $('#stStatus') && ($('#stStatus').textContent = '질문을 읽어 줍니다');
-    const url = await Promise.race([ttsFetch(text), new Promise(r => setTimeout(() => r(null), 20000))]);
+    const url = await Promise.race([ttsFetch(text, voice), new Promise(r => setTimeout(() => r(null), 20000))]);
     if (url) {
       const ok = await new Promise(res => {
         const p = TTS.player; let done = false;
@@ -629,15 +803,15 @@ async function speak(text) {
       if (ok) return;
     }
   }
-  return speakBrowser(text);
+  return speakBrowser(text, voice);
 }
 
-function speakBrowser(text) {
+function speakBrowser(text, voice = 0) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !text) return res();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 0.85;
+    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = [0.85, 0.75, 1.1][voice] || 0.85;
     const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang));
     const v = ko.find(v => /injoon|male|남/i.test(v.name)) || ko[0];
     if (v) u.voice = v;
@@ -786,7 +960,7 @@ async function calibrate() {
     for (let i = 3; i > 0; i--) { d.querySelector('#cm').textContent = `렌즈를 보세요… ${i}`; await sleep(1000); }
     while (arr.length < 20) { const x = Cam.read(v); if (x && x.face) arr.push(x); await sleep(80); }
     Cam.base = avgBase(arr); localStorage.setItem('iv_calib', JSON.stringify(Cam.base));
-    d.querySelector('#cm').textContent = '✅ 맞췄어요! 이제 이 자세가 "정면"이에요.';
+    d.querySelector('#cm').textContent = '맞췄어요. 이제 이 자세가 "정면"이에요.';
   } catch (e) { d.querySelector('#cm').textContent = '카메라를 쓸 수 없어요: ' + e.message; }
 }
 
@@ -804,10 +978,12 @@ function waitButton(map) {
 
 let SESSION = null;
 
-async function runSession(list, mode) {
+async function runSession(list, mode, limitSec = 0) {
   if (!list.length) return toast('연습할 질문이 없어요.');
-  SESSION = { list, mode, results: [], quit: false };
-  if (list[0] && !list[0].custom) ttsPrefetch(list[0].q);
+  list = list.slice();
+  assignPanel(list);
+  SESSION = { list, mode, results: [], quit: false, end: limitSec ? 0 : null, limitSec };
+  ttsPrefetch(list[0]);
   show('vStage'); $('#vStage').classList.remove('hidden');
   $('#stTitle').textContent = mode === 'mock' ? '모의면접' : '질문 연습';
   $('#stCount').classList.toggle('hidden', mode !== 'mock');
@@ -815,12 +991,23 @@ async function runSession(list, mode) {
   catch (e) { toast(e.message, 4000); return endStage(); }
   const useCam = S.settings.camera && Media.hasVideo();
   $('#camBox').classList.toggle('hidden', !useCam);
+  $('#qCard').classList.toggle('withcam', useCam);
+  // 모의면접 전체 시간 (첫 질문을 읽기 시작할 때부터 셈)
+  clearInterval(SESSION.clock); $('#stClock').innerHTML = '';
+  if (limitSec) {
+    SESSION.end = Date.now() + limitSec * 1000;
+    SESSION.clock = setInterval(() => {
+      const left = Math.max(0, Math.round((SESSION.end - Date.now()) / 1000));
+      $('#stClock').innerHTML = `남은 시간 <b>${Math.floor(left / 60)}분 ${String(left % 60).padStart(2, '0')}초</b>`;
+    }, 500);
+  }
   if (useCam) { const v = $('#camVideo'); v.srcObject = Media.stream; v.play(); Cam.load().catch(() => toast('얼굴 인식 도구를 불러오지 못했어요. 소리만 측정해요.')); }
 
   for (let i = 0; i < list.length && !SESSION.quit; i++) {
+    if (SESSION.end && Date.now() > SESSION.end) { toast('면접 시간이 끝났어요.'); break; }
     $('#stCount').textContent = `${i + 1}/${list.length}`;
-    $('#qCard').classList.toggle('alt', i % 2 === 1);
-    if (list[i + 1] && !list[i + 1].custom) ttsPrefetch(list[i + 1].q);
+    $('#stProg').style.width = (i / list.length * 100) + '%';
+    ttsPrefetch(list[i + 1]);
     const res = await askOne(list[i], useCam);
     if (res === 'quit') {
       const last = SESSION.results[SESSION.results.length - 1];
@@ -833,7 +1020,7 @@ async function runSession(list, mode) {
         res.shown = true;
         const next = await showResult(res, { hasNext: i < list.length - 1 });
         if (next === 'again') { i--; continue; }
-        if (next && next.follow) { list.splice(i + 1, 0, next.follow); continue; }
+        if (next && next.follow) { list.splice(i + 1, 0, next.follow); assignPanel([next.follow]); continue; }
         if (next !== 'next') break;
       }
     }
@@ -844,6 +1031,7 @@ async function runSession(list, mode) {
 
 function endStage() {
   stopSpeak();
+  if (SESSION) clearInterval(SESSION.clock);
   Cam.stop(); Media.close();
   $('#vStage').classList.add('hidden'); $('#vResult').classList.add('hidden');
   show('vApp'); renderHome();
@@ -851,13 +1039,15 @@ function endStage() {
 
 async function askOne(q, useCam) {
   const hide = S.settings.hideText;
-  $('#stLive').textContent = ''; $('#bDone').disabled = true; $('#bReplay').disabled = false;
-  $('#stAvatar').textContent = '👁️';
+  $('#stLive').textContent = ''; $('#stCapt').textContent = ''; $('#bDone').disabled = true; $('#bReplay').disabled = false;
+  const who = PANEL[q._v || 0];
+  $('#stAvatar').dataset.st = 'ask'; $('#stKw').classList.add('hidden');
+  showPanel(q.custom ? -1 : (q._v || 0), false);
   // 1) 직접 질문 받기
   if (q.custom) {
     $('#stStatus').textContent = '질문을 말해 주세요 · 다 말하면 가운데 버튼';
-    $('#stQ').textContent = '🎤 듣는 중…'; $('#stQ').classList.remove('blur'); ring(0, '', '');
-    const r = makeRecognizer((f, it) => $('#stQ').textContent = (f + it) || '🎤 듣는 중…');
+    $('#stQ').textContent = '듣는 중…'; $('#stQ').classList.remove('blur'); ring(0, '', '');
+    const r = makeRecognizer((f, it) => $('#stQ').textContent = (f + it) || '듣는 중…');
     if (!r) { toast('이 브라우저는 받아쓰기를 못 해요. 크롬을 써 주세요.'); return 'quit'; }
     r.start(); $('#bDone').disabled = false;
     const b = await waitButton({ '#bDone': 'done', '#bSkip': 'skip', '#bQuit': 'quit' });
@@ -867,14 +1057,22 @@ async function askOne(q, useCam) {
   }
   // 2) 질문 읽기
   $('#stQ').textContent = q.q; $('#stQ').classList.toggle('blur', hide);
-  $('#stStatus').textContent = '질문을 읽어 줍니다'; ring(0, '', '');
-  $('#bReplay').onclick = () => speak(q.q);
-  if (!q.custom) await speak(q.q);
+  $('#stStatus').textContent = q.custom ? '질문을 받았어요' : `${who.name}가 묻습니다`; ring(0, '', '');
+  const say = async () => { showPanel(q._v || 0, true); await speak(q.q, q._v || 0); showPanel(q.custom ? -1 : (q._v || 0), false); };
+  $('#bReplay').onclick = say;
+  if (!q.custom) await say();
+  // 키워드 카드가 있으면 살짝 보여 주기 (눌러야 보임)
+  const kws = (getKw()[q.id] || []).filter(Boolean);
+  if (kws.length) {
+    $('#stKw').classList.remove('hidden');
+    $('#stKw').innerHTML = `<button class="chip" id="kwShow"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#ic-key"/></svg> 내 키워드 보기</button>`;
+    $('#kwShow').onclick = () => $('#stKw').innerHTML = kws.map(k => `<span class="k">${esc(k)}</span>`).join('');
+  }
   // 3) 생각할 시간
   const think = S.settings.think;
   let skipped = false;
   if (think > 0) {
-    $('#stStatus').textContent = '생각 중 · 바로 답하려면 가운데 버튼';
+    $('#stStatus').textContent = '생각 중 · 바로 답하려면 가운데 버튼'; $('#stAvatar').dataset.st = 'think';
     $('#bDone').disabled = false; $('#bDone').textContent = '시작';
     const t0 = Date.now(); let over = false;
     const r = await Promise.race([
@@ -889,8 +1087,8 @@ async function askOne(q, useCam) {
   // 4) 답하기
   $('#bDone').textContent = '다 말함'; $('#bDone').disabled = false;
   $('#stStatus').textContent = '답하는 중 · 다 말하면 가운데 버튼';
-  $('#stAvatar').textContent = '🎙️';
-  const recog = makeRecognizer((f, it) => { $('#stLive').textContent = (f + it).slice(-90); });
+  $('#stAvatar').dataset.st = 'rec';
+  const recog = makeRecognizer((f, it) => { $('#stLive').textContent = (f + it).slice(-90); $('#stCapt').textContent = (f + it).slice(-40); });
   recog && recog.start();
   const recorder = makeRecorder();
   if (useCam && Cam.lm) Cam.start($('#camVideo'), s => {
@@ -904,9 +1102,9 @@ async function askOne(q, useCam) {
     while (!stop) {
       const sec = (Date.now() - t0) / 1000;
       ring(sec / tgt, Math.floor(sec) + '초', '목표 ' + tgt + '초');
-      $('#ring').style.stroke = sec > tgt ? '#e5484d' : '#3b2bf0';
+      $('#ring').style.stroke = sec > tgt ? '#e5484d' : '#2f54eb';
       const lv = Media.level(); if (lv > -60) levels.push(lv);
-      if (SESSION.mode === 'mock' && sec > tgt + 30) return 'done';
+      if (SESSION.mode === 'mock' && (sec > tgt + 30 || (SESSION.end && Date.now() > SESSION.end))) return 'done';
       await sleep(100);
     }
   })();
@@ -916,7 +1114,7 @@ async function askOne(q, useCam) {
   const blob = await recorder.stop();
   const answer = recog ? await recog.stop() : '';
   const metrics = Object.assign({}, Cam.stop() || {}, soundMetrics(levels, answer, seconds));
-  $('#gzText').textContent = '쉬는 중'; $('#gzDot').style.background = '#888';
+  $('#gzText').textContent = '쉬는 중'; $('#gzDot').style.background = '#98a2b3'; $('#stAvatar').dataset.st = ''; $('#stCapt').textContent = '';
   if (b === 'skip') return null;
   const res = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), qobj: q, question: q.q, source: q.source, answer, seconds, blob, metrics };
   if (b === 'quit') { SESSION.results.push(res); return 'quit'; }
@@ -954,11 +1152,11 @@ function aiHtml(ai, compact) {
   if (!ai) return '';
   const sc = ai.scores || {};
   return `${!compact ? `<div class="score">${Object.entries(sc).map(([k, v]) => `<div><b>${esc(v)}</b>${esc(k)}</div>`).join('')}</div>` : ''}
-    ${ai.oneLine ? `<div class="inner"><b>💡 ${esc(ai.oneLine)}</b></div>` : ''}
+    ${ai.oneLine ? `<div class="inner" style="background:var(--pri-soft);border-color:var(--pri-line)"><b>${esc(ai.oneLine)}</b></div>` : ''}
     ${(ai.good || []).length ? `<div class="inner"><b>잘한 점</b><ul class="clean">${ai.good.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     ${(ai.fix || []).length ? `<div class="inner"><b>고칠 점</b><ul class="clean">${ai.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     ${ai.attitude ? `<div class="inner"><b>태도</b><br>${esc(ai.attitude)}</div>` : ''}
-    ${ai.model ? `<details ${compact ? '' : 'open'}><summary>📝 모범 답안</summary><div style="margin-top:6px">${esc(ai.model)}</div></details>` : ''}`;
+    ${ai.model ? `<details ${compact ? '' : 'open'}><summary>모범 답안</summary><div style="margin-top:6px">${esc(ai.model)}</div></details>` : ''}`;
 }
 const scoreText = ai => ai && ai.scores ? Object.values(ai.scores).reduce((a, b) => a + (+b || 0), 0) + '/20' : '';
 
@@ -968,37 +1166,55 @@ function showResult(r, opt = {}) {
     const tg = S.settings.target, url = r.blob && r.blob.size ? URL.createObjectURL(r.blob) : '';
     const m = r.metrics;
     $('#resBody').innerHTML = `
-      <div class="muted" style="margin:6px 0">${esc(r.source)} · ${esc(r.qobj.cat || '')}</div>
-      <div style="font-size:19px;font-weight:800;word-break:keep-all">${esc(r.question)}</div>
+      <div class="eyebrow" style="margin:6px 0">${esc(r.source)} · ${esc(r.qobj.cat || '')}${r.qobj.custom ? '' : ' · ' + PANEL[r.qobj._v || 0].name}</div>
+      <div style="font-size:20px;font-weight:800;word-break:keep-all;letter-spacing:-.03em">${esc(r.question)}</div>
+      <div id="banBox"></div>
       <div class="card">
         ${url ? `<div class="wave"><b>약 ${fmtSec(r.seconds)}</b><audio controls src="${url}"></audio></div>` : ''}
         <div class="muted" style="margin-top:10px;font-size:13px">${r.seconds < tg * .6 ? '조금 짧음' : r.seconds > tg * 1.4 ? '조금 긺' : '알맞음'} · 목표 ${tg}초</div>
         <div class="bar"><i style="width:${Math.min(100, r.seconds / (tg * 1.5) * 100)}%"></i><em style="left:${100 / 1.5}%"></em></div>
-        ${autoTips(r).map(([e, t]) => `<div class="tip"><span class="e">${e}</span><span>${esc(t)}</span></div>`).join('')}
+        ${autoTips(r).map(([e, t]) => `<div class="tip"><span class="e tdot ${/✅|좋아요/.test(e + t) ? 'ok' : 'warn'}"></span><span>${esc(t)}</span></div>`).join('')}
         <div class="metric">${Object.entries(m).map(([k, v]) => `<span>${k} <b>${v}${/율|안보임|비율/.test(k) ? '%' : /크기/.test(k) ? 'dB' : /속도/.test(k) ? '자/분' : /초/.test(k) ? '' : '번'}</b></span>`).join('')}</div>
       </div>
-      <div class="muted" style="font-weight:700">받아 쓴 내 답 (틀린 글자는 고쳐도 된다)</div>
+      <div class="muted" style="font-weight:700;margin-top:4px">받아 쓴 내 답 (틀린 글자는 고쳐도 돼요)</div>
       <textarea id="ansText">${esc(r.answer)}</textarea>
       <div class="card lav">
-        <h2>🤖 AI 면접위원이 내 답을 듣고</h2>
+        <h2>AI 면접위원 조언</h2>
         <div id="aiBox"></div>
-        <div class="row"><button class="btn2" id="bAI">📝 조언·모범 답안 보기</button><button class="btn2" id="bFollow">🔗 꼬리질문 받기</button></div>
+        <div class="row"><button class="btn2" id="bAI">조언·모범 답안 보기</button><button class="btn2" id="bFollow">꼬리질문 받기</button></div>
+      </div>
+      <div class="card">
+        <h2><svg class="i"><use href="#ic-key"/></svg>내 키워드 카드</h2>
+        <p class="muted" style="margin:0;font-size:13px">이 질문에서 떠올릴 낱말 세 개. 문장은 외우지 말고 낱말만 기억해요. 고쳐 써도 돼요.</p>
+        <div class="kwedit" id="kwEdit"></div>
       </div>
       <div class="muted" style="font-weight:700;margin-top:6px">들어 보고 스스로 고르기</div>
       <div class="row" style="margin-top:8px">
-        <button class="selfbtn a" id="bAgain"><span style="font-size:26px">🔁</span>다시 연습할래요</button>
-        <button class="selfbtn b" id="bOk"><span style="font-size:26px">✅</span>이제 말할 수 있어요</button>
+        <button class="selfbtn a" id="bAgain"><svg class="i"><use href="#ic-redo"/></svg>다시 연습할래요</button>
+        <button class="selfbtn b" id="bOk"><svg class="i"><use href="#ic-check"/></svg>이제 말할 수 있어요</button>
       </div>
-      <div class="row" style="margin-top:12px">${opt.hasNext ? '<button class="btn" id="bNext">다음 질문 ▶</button>' : ''}<button class="btn2" id="bBack">${opt.fromMock ? '목록으로' : '홈으로'}</button></div>`;
+      <div class="row" style="margin-top:12px">${opt.hasNext ? '<button class="btn" id="bNext">다음 질문</button>' : ''}<button class="btn2" id="bBack">${opt.fromMock ? '목록으로' : '홈으로'}</button></div>`;
     scrollTo(0, 0); $('#vResult').scrollTop = 0;
     const box = $('#aiBox');
+    // 금지 내용 경고 (바로 검사 + AI가 찾은 것)
+    const drawBan = () => { $('#banBox').innerHTML = banHtml(mergeBans(localBans(($('#ansText') || {}).value || r.answer), r.ai && r.ai.banned)); };
+    drawBan();
+    $('#ansText').oninput = drawBan;
+    // 키워드 카드
+    const drawKw = () => {
+      const cur = getKw()[r.qobj.id] || (r.ai && r.ai.keywords) || [];
+      $('#kwEdit').innerHTML = [0, 1, 2].map(i => `<input data-k="${i}" maxlength="12" value="${esc(cur[i] || '')}" placeholder="낱말 ${i + 1}">`).join('');
+      if (!getKw()[r.qobj.id] && cur.some(Boolean)) setKw(r.qobj.id, cur.slice(0, 3));
+      $('#kwEdit').querySelectorAll('input').forEach(inp => inp.onchange = () => setKw(r.qobj.id, [...$('#kwEdit').querySelectorAll('input')].map(x => x.value.trim())));
+    };
+    drawKw();
     const getAI = async () => {
       r.answer = $('#ansText').value.trim();
       if (r.ai) return r.ai;
       box.innerHTML = '<div class="inner"><span class="spin"></span>AI가 답을 읽고 있어요…</div>';
       try {
         r.ai = await api('feedback', { question: r.question, answer: r.answer, seconds: r.seconds, target: tg, metrics: r.metrics, followUp: !!r.qobj.followUp });
-        box.innerHTML = aiHtml(r.ai);
+        box.innerHTML = aiHtml(r.ai); drawBan(); drawKw();
       } catch (e) { box.innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
       return r.ai;
     };
@@ -1007,12 +1223,12 @@ function showResult(r, opt = {}) {
     $('#bAI').onclick = getAI;
     $('#bFollow').onclick = async () => {
       const ai = await getAI(); if (!ai || !(ai.followUps || []).length) return;
-      box.insertAdjacentHTML('beforeend', `<div class="inner"><b>🔗 꼬리질문</b>${ai.followUps.map((f, i) => `<div class="row" style="margin-top:6px"><span style="flex:3">${esc(f)}</span><button class="btn small" data-fu="${i}" style="flex:none">답하기</button></div>`).join('')}</div>`);
+      box.insertAdjacentHTML('beforeend', `<div class="inner"><b>꼬리질문 · ${PANEL[r.qobj._v || 0].name}</b>${ai.followUps.map((f, i) => `<div class="row" style="margin-top:6px"><span style="flex:3">${esc(f)}</span><button class="btn small" data-fu="${i}" style="flex:none">답하기</button></div>`).join('')}</div>`);
       box.querySelectorAll('[data-fu]').forEach(b => b.onclick = async () => {
         r.answer = $('#ansText').value.trim();
         await save(r, null);
         $('#vResult').classList.add('hidden');
-        resolve({ follow: { id: 'fu_' + Date.now(), q: ai.followUps[b.dataset.fu], cat: '꼬리질문', source: '꼬리질문', followUp: true } });
+        resolve({ follow: { id: 'fu_' + Date.now(), q: ai.followUps[b.dataset.fu], cat: '꼬리질문', source: '꼬리질문', followUp: true, _v: r.qobj._v } });
       });
     };
     const finish = async (self, next) => {
@@ -1028,6 +1244,98 @@ function showResult(r, opt = {}) {
     $('#bBack').onclick = () => finish(null, 'back');
   });
 }
+/* ---------- 키워드 카드 (이 기기에 저장) ---------- */
+const kwKey = () => 'iv_kw_' + (S.data?.profile?.name || '');
+const getKw = () => JSON.parse(localStorage.getItem(kwKey()) || '{}');
+const setKw = (id, arr) => { const k = getKw(); k[id] = arr; localStorage.setItem(kwKey(), JSON.stringify(k)); };
+
+/* ---------- 고입 면접 금지 내용 (자기주도학습전형·블라인드) ---------- */
+const BAN_RULES = [
+  [/토익|토플|텝스|toeic|toefl|teps|jlpt|jpt|hsk|delf|dele|오픽|opic|ielts|아이엘츠|플렉스|flex|한자\s*능력|한국사\s*능력/i, '공인 어학·인증 시험', '시험 이름 대신 "꾸준히 공부한 방법"을 말해요.'],
+  [/\d+\s*급(을|에|이)?\s*(땄|받|취득|합격)|\d+\s*점(을|이|으로)?\s*(받|땄|맞)/, '시험 점수·급수', '점수 대신 무엇을 어떻게 배웠는지 말해요.'],
+  [/(대회|경시|공모전|올림피아드|경연)[^.。]{0,15}(상|수상|입상|금상|은상|동상|대상|최우수|장려)|수상(을|했|하였|한)|상을\s*(받|탔)|1등을\s*했/, '수상 실적', '상 이름 대신 준비하며 배운 점을 말해요.'],
+  [/영재\s*(교육원|원|학급)/, '영재교육원', '"탐구 활동"이라고만 말하고 기관 이름은 빼요.'],
+  [/학원|과외|인강|인터넷\s*강의|선행\s*학습|해외\s*(연수|캠프)|어학\s*연수/, '사교육·해외 연수', '스스로 공부한 방법으로 바꿔 말해요.'],
+  [/(아버지|아빠|어머니|엄마|부모님|삼촌|이모|고모|외삼촌|할아버지|할머니)[^.。]{0,12}(의사|변호사|교수|판사|검사|사장|대표|회장|공무원|외교관|기자|목사|직업|회사|병원|대학)/, '가족 직업', '가족 이야기는 직업 없이 "가족과 나눈 대화"로만 말해요.'],
+  [/(전교|반)\s*\d+\s*등|석차|내신\s*\d|성적이?\s*(올랐|1등|최상)|올\s*A|수학\s*\d+점/, '성적·석차', '성적 대신 공부 방법의 변화를 말해요.'],
+  [/[가-힣]{2,5}중학교/, '출신 중학교 이름', '"저희 학교"라고 말해요.']
+];
+function localBans(text) {
+  const t = String(text || ''), out = [];
+  const nm = S.data?.profile?.displayName;
+  if (nm && nm.length >= 2 && t.includes(nm)) out.push({ text: nm, why: '블라인드 면접이라 본인 이름을 말하면 안 돼요.', fix: '"저는"으로 시작해요.' });
+  BAN_RULES.forEach(([re, why, fix]) => { const m = t.match(re); if (m) out.push({ text: m[0], why: `[${why}] 고입 면접에서 말하면 감점·불이익이 될 수 있어요.`, fix }); });
+  return out;
+}
+function mergeBans(a, b) {
+  const all = [...(a || []), ...((b || []).filter(x => x && x.text))];
+  // 같은 말이거나 다른 항목 안에 들어 있는 짧은 말은 하나로 (긴 쪽을 남김)
+  const key = x => x.text.replace(/\s/g, '');
+  return all.filter((x, i) => !all.some((y, j) => j !== i && (key(y) === key(x) ? j < i : key(y).includes(key(x)))));
+}
+function banHtml(list) {
+  if (!list.length) return '';
+  return `<div class="ban"><h2>말하면 안 되는 내용이 있어요</h2>${list.map(x => `<div class="it"><b>"${esc(x.text)}"</b> — ${esc(x.why || '')}${x.fix ? `<br><span class="muted">바꿔 말하기: ${esc(x.fix)}</span>` : ''}</div>`).join('')}</div>`;
+}
+
+/* ---------- 성장 그래프: 날짜별 평균, 지표마다 작은 그래프 하나씩 ---------- */
+const GROWTH = [
+  { key: 'score', name: 'AI 점수', unit: '/20', good: 'up', get: r => { const n = parseInt(r.score); return isNaN(n) ? null : n; } },
+  { key: 'front', name: '정면 응시', unit: '%', good: 'up', get: r => r.metrics && r.metrics.정면응시율 != null ? +r.metrics.정면응시율 : null },
+  { key: 'speed', name: '말 속도', unit: '자/분', good: 'mid', get: r => r.metrics && r.metrics.말속도 ? +r.metrics.말속도 : null },
+  { key: 'filler', name: '군말 (음·어)', unit: '번', good: 'down', get: r => r.metrics && r.metrics.군말 != null ? +r.metrics.군말 : null }
+];
+function growthSeries(recs) {
+  const days = {};
+  recs.forEach(r => { const d = new Date(r.time); if (isNaN(d)) return; const k = d.toISOString().slice(0, 10); (days[k] = days[k] || []).push(r); });
+  const keys = Object.keys(days).sort();
+  return GROWTH.map(g => ({ ...g, pts: keys.map(k => { const v = days[k].map(g.get).filter(x => x !== null && !isNaN(x)); return v.length ? { day: k, v: Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10, n: v.length } : null; }).filter(Boolean) }));
+}
+function sparkSvg(s) {
+  const W = 300, H = 96, L = 6, R = 6, T = 10, B = 20, p = s.pts;
+  const vals = p.map(x => x.v); let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (s.key === 'score') { lo = 0; hi = 20; } else if (s.key === 'front') { lo = 0; hi = 100; } else { const pad = (hi - lo) * .2 || 1; lo = Math.max(0, lo - pad); hi += pad; }
+  const x = i => p.length === 1 ? W / 2 : L + i * (W - L - R) / (p.length - 1), y = v => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B);
+  const path = p.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(q.v).toFixed(1)}`).join('');
+  const lab = d => d.slice(5).replace('-', '/');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.name} 날짜별 변화">
+    <line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#e6e9f0"/>
+    <line x1="0" x2="${W}" y1="${T}" y2="${T}" stroke="#f2f4f7" stroke-dasharray="3 3"/>
+    <path d="${path}" fill="none" stroke="#2f54eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${p.map((q, i) => `<circle cx="${x(i)}" cy="${y(q.v)}" r="4" fill="#2f54eb" stroke="#fff" stroke-width="2"/><circle class="hit" data-i="${i}" cx="${x(i)}" cy="${y(q.v)}" r="13" fill="transparent"/>`).join('')}
+    <text x="${x(0)}" y="${H - 5}" font-size="11" fill="#667085" text-anchor="${p.length === 1 ? 'middle' : 'start'}">${lab(p[0].day)}</text>
+    ${p.length > 1 ? `<text x="${x(p.length - 1)}" y="${H - 5}" font-size="11" fill="#667085" text-anchor="end">${lab(p[p.length - 1].day)}</text>` : ''}
+  </svg><div class="tipbox"></div>`;
+}
+function drawGrowth(el, recs, title) {
+  if (!el) return;
+  const ser = growthSeries(recs).filter(s => s.pts.length);
+  if (!ser.length) { el.innerHTML = `<h2><svg class="i"><use href="#ic-chart"/></svg>${title}</h2><p class="muted" style="margin:0">연습하면 날짜별로 점수·눈맞춤·말 속도·군말이 어떻게 바뀌는지 그래프로 보여 줘요.</p>`; return; }
+  const trend = s => {
+    if (s.pts.length < 2) return '';
+    const d = s.pts[s.pts.length - 1].v - s.pts[0].v; if (Math.abs(d) < 0.05) return '<em style="color:#667085">그대로</em>';
+    const better = s.good === 'up' ? d > 0 : s.good === 'down' ? d < 0 : null;
+    const col = better === null ? '#667085' : better ? '#0b7a50' : '#b42318';
+    return `<em style="color:${col}">${d > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d * 10) / 10)}${better === null ? '' : better ? ' 좋아짐' : ' 나빠짐'}</em>`;
+  };
+  el.innerHTML = `<h2><svg class="i"><use href="#ic-chart"/></svg>${title}</h2>
+    <div class="gwrap">${ser.map((s, si) => `<div class="gcard" data-s="${si}"><div class="gt"><span>${s.name}</span>${trend(s)}</div>
+      <div class="gt" style="margin:2px 0 4px"><b>${s.pts[s.pts.length - 1].v}<span style="font-size:12px;color:#667085;font-weight:600"> ${s.unit}</span></b></div>${sparkSvg(s)}</div>`).join('')}</div>
+    <details style="margin-top:10px"><summary style="font-size:13px">표로 보기</summary><table class="t" style="margin-top:6px"><tr><th>날짜</th>${ser.map(s => `<th>${s.name}</th>`).join('')}</tr>
+      ${[...new Set(ser.flatMap(s => s.pts.map(p => p.day)))].sort().map(d => `<tr><td>${d.slice(5)}</td>${ser.map(s => { const p = s.pts.find(p => p.day === d); return `<td>${p ? p.v + ' ' + s.unit : '-'}</td>`; }).join('')}</tr>`).join('')}</table></details>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">하루 평균이에요. 말 속도는 1분에 250~350자가 듣기 좋아요.</p>`;
+  el.querySelectorAll('.gcard').forEach(c => {
+    const s = ser[c.dataset.s], tip = c.querySelector('.tipbox'), svg = c.querySelector('svg');
+    c.querySelectorAll('.hit').forEach(dot => {
+      const showTip = () => { const p = s.pts[dot.dataset.i], b = svg.getBoundingClientRect(), cb = c.getBoundingClientRect(), sc = b.width / 300;
+        tip.innerHTML = `${p.day.slice(5).replace('-', '/')} · <b>${p.v}${s.unit}</b> (${p.n}번)`; tip.style.display = 'block';
+        tip.style.left = (b.left - cb.left + dot.cx.baseVal.value * sc) + 'px'; tip.style.top = (b.top - cb.top + dot.cy.baseVal.value * sc) + 'px'; };
+      dot.addEventListener('mouseenter', showTip); dot.addEventListener('click', showTip);
+      dot.addEventListener('mouseleave', () => tip.style.display = 'none');
+    });
+  });
+}
+
 const fmtSec = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** 같은 id로 다시 보내면 서버가 그 줄을 고친다 (녹음은 처음 한 번만 보냄) */
@@ -1052,12 +1360,12 @@ async function save(r, self) {
 function showMockSummary(results) {
   $('#vResult').classList.remove('hidden');
   const draw = () => {
-    $('#resBody').innerHTML = `<div class="muted">모의면접 결과</div><h1>${results.length}문항을 마쳤어요 👏</h1>
+    $('#resBody').innerHTML = `<div class="muted">모의면접 결과</div><h1>${results.length}문항을 마쳤어요</h1>
       <p class="muted">질문을 눌러 녹음·조언을 보고, 스스로 평가해 주세요.</p>
       ${results.map((r, i) => `<button class="rec" data-i="${i}" style="width:100%;text-align:left;border:0">
         <div class="muted" style="font-size:12px">${i + 1}번 · ${r.seconds}초 ${r.ai ? '· AI ' + scoreText(r.ai) : ''} ${r.self ? '· ' + r.self : ''}</div>
         <div class="q">${esc(r.question)}</div><div class="muted" style="font-size:13px">${esc((r.answer || '(받아쓴 글 없음)').slice(0, 60))}</div></button>`).join('')}
-      <button class="btn" id="bMockAI" style="margin-top:10px">🤖 모든 답에 AI 조언 받기</button>
+      <button class="btn" id="bMockAI" style="margin-top:10px">모든 답에 AI 조언 받기</button>
       <button class="btn2" id="bMockEnd" style="margin-top:8px">끝내고 홈으로</button>`;
     $('#resBody').querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
       const r = results[b.dataset.i];
@@ -1099,21 +1407,24 @@ async function loadTeacher() {
     });
     let h = `<div class="row"><div><div class="muted">선생님 화면</div><h1>학생 연습 현황</h1></div><div style="flex:none"><button class="btn2 small" onclick="sessionStorage.removeItem('iv_ttoken');location.reload()">나가기</button></div></div>
       <div class="card"><table class="t"><tr><th>이름</th><th>학교</th><th>연습</th><th>최근</th><th>AI 평균</th><th>정면 응시</th><th>말할 수 있음</th><th>AI 정리</th></tr>
-      ${stu.map(s => `<tr data-n="${esc(s.name)}" style="cursor:pointer;${sel === s.name ? 'background:#efe9ff' : ''}"><td><b>${esc(s.name)}</b></td><td>${esc(s.school)} ${esc(s.major)}</td><td>${s.n}번</td><td>${s.last}</td><td>${s.avg}</td><td>${s.front}</td><td>${s.okN}</td><td>${s.prepared ? '✅' : '⏳'}</td></tr>`).join('')}</table>
+      ${stu.map(s => `<tr data-n="${esc(s.name)}" style="cursor:pointer;${sel === s.name ? 'background:#eef2ff' : ''}"><td><b>${esc(s.name)}</b></td><td>${esc(s.school)} ${esc(s.major)}</td><td>${s.n}번</td><td>${s.last}</td><td>${s.avg}</td><td>${s.front}</td><td>${s.okN}</td><td>${s.prepared ? '<span class="pill" style="background:var(--ok-soft);color:#0b7a50">완료</span>' : '<span class="pill" style="background:#f2f4f7;color:#667085">준비 중</span>'}</td></tr>`).join('')}</table>
       <p class="muted" style="font-size:13px">이름을 누르면 그 학생 기록이 나와요. 모든 기록은 드라이브 '면접기록/연습기록' 시트에도 있어요.</p></div>`;
     if (sel) {
       const s = stu.find(x => x.name === sel), rs = by[sel] || [];
-      h += `<div class="card lav"><h2>👤 ${esc(sel)} · ${esc(s.school)}</h2>
+      h += `<div class="card lav"><h2>${esc(sel)} · ${esc(s.school)}</h2>
         ${s.strengths.length ? `<div class="inner"><b>강점</b><ul class="clean">${s.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${s.weak.length ? `<div class="inner"><b>파고들 곳</b><ul class="clean">${s.weak.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${s.skipped.length ? `<div class="banner">못 읽은 파일: ${s.skipped.map(esc).join(', ')}</div>` : ''}</div>
+        <div class="card" id="tGrowth"></div>
         ${rs.map((r, i) => `<div class="rec"><div class="muted" style="font-size:12px">${fmtTime(r.time)} · ${r.seconds}초 · ${esc(r.source)} ${r.selfCheck ? '· ' + esc(r.selfCheck) : ''} ${r.score ? '· AI ' + esc(r.score) : ''}</div>
           <div class="q">${esc(r.question)}</div><div class="inner">${esc(r.answer || '(받아쓴 글 없음)')}</div>
+          ${banHtml(mergeBans([], r.ai && r.ai.banned))}
           ${r.metrics && Object.keys(r.metrics).length ? `<div class="metric">${Object.entries(r.metrics).map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>` : ''}
-          ${r.ai ? `<details><summary>AI 코멘트</summary>${aiHtml(r.ai, true)}</details>` : r.advice ? `<div class="inner">💡 ${esc(r.advice)}</div>` : ''}
-          ${r.audioId ? `<button class="btn2 small" data-a="${i}">▶ 녹음 듣기</button>` : ''}</div>`).join('') || '<p class="muted">아직 기록이 없어요.</p>'}`;
+          ${r.ai ? `<details><summary>AI 코멘트</summary>${aiHtml(r.ai, true)}</details>` : r.advice ? `<div class="inner">${esc(r.advice)}</div>` : ''}
+          ${r.audioId ? `<button class="btn2 small" data-a="${i}"><svg class="i"><use href="#ic-play"/></svg>녹음 듣기</button>` : ''}</div>`).join('') || '<p class="muted">아직 기록이 없어요.</p>'}`;
     }
     $('#tBody').innerHTML = h;
+    if (sel) drawGrowth($('#tGrowth'), by[sel] || [], sel + ' 성장 그래프');
     $('#tBody').querySelectorAll('tr[data-n]').forEach(tr => tr.onclick = () => { sel = tr.dataset.n; draw(); });
     $('#tBody').querySelectorAll('[data-a]').forEach(b => b.onclick = () => playRemote('teacherAudio', by[sel][b.dataset.a].audioId, b, S.ttoken));
   };
