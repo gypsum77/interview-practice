@@ -56,6 +56,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 /* ---------- 기본 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -73,7 +74,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 60);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 60);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 /* ---------- 재질 (캔버스로 만든 무늬) ---------- */
@@ -230,7 +231,7 @@ seats.forEach((x, i) => {
   const pl = new THREE.Mesh(new THREE.BoxGeometry(.36, .1, .04), [M.white, M.white, M.white, M.white, new THREE.MeshStandardMaterial({ map: plateTex('면접관 ' + 'ABC'[i]) }), M.white]);
   pl.position.set(x, deskY + .075, deskZ + .33); pl.rotation.x = -.25; pl.castShadow = true; scene.add(pl);
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(.3, .4), M.white); paper.rotation.x = -Math.PI / 2; paper.rotation.z = (Math.random() - .5) * .3; paper.position.set(x + .12, deskY + .027, deskZ - .02); scene.add(paper);
-  const btl = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 20), new THREE.MeshPhysicalMaterial({ color: '#cfe6ff', transmission: .8, roughness: .1, thickness: .05 })); btl.position.set(x - .3, deskY + .135, deskZ - .1); scene.add(btl);
+  const btl = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 20), new THREE.MeshPhysicalMaterial({ color: '#cfe6ff', transmission: .8, roughness: .1, thickness: .05 })); btl.position.set(x - .55, deskY + .135, deskZ + .1); scene.add(btl);
   const pen = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .14, 8), M.chair); pen.rotation.z = Math.PI / 2; pen.rotation.y = .4; pen.position.set(x + .1, deskY + .033, deskZ + .1); scene.add(pen);
 });
 
@@ -246,7 +247,7 @@ function officeChair(x, z, ry) {
 }
 seats.forEach(x => officeChair(x, deskZ - .75, 0));
 // 학생 의자 (시점이 여기 앉는다)
-const studentZ = .9;
+const studentZ = .6;
 const sc = officeChair(0, studentZ, Math.PI);
 
 /* ---------- 면접관 (임시 인물: 진짜 인물 모델로 바꿀 자리) ---------- */
@@ -272,6 +273,76 @@ const interviewers = seats.map((x, i) => {
   return { g, head, mouth, baseY: 1.5 };
 });
 
+/* ---------- 사람 같은 면접관: Microsoft Rocketbox (MIT 라이선스) ----------
+   A: Business_Male_01, B: Business_Male_02, C: Business_Female_01 (목소리 순서와 같음) */
+const MODELS = [{ n: 'Business_Male_01', p: 'm005' }, { n: 'Business_Male_02', p: 'm008' }, { n: 'Business_Female_01', p: 'f014' }];
+const texL = new THREE.TextureLoader();
+const tex = (u, srgb) => { const t = texL.load(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const fbx = new FBXLoader();
+fbx.manager.setURLModifier(u => /\.tga$/i.test(u) ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : u);   // 원본 tga 대신 우리가 줄인 그림을 따로 입힌다
+const _q = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+/** 뼈를 '세상 기준' 회전 q만큼 돌린다 */
+function rotWorld(bone, q) {
+  bone.parent.updateWorldMatrix(true, false);
+  const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));
+  bone.updateWorldMatrix(false, true);
+}
+/** 뼈가 자식 뼈를 향하는 방향을 dir(세상 기준)으로 맞춘다 */
+function aim(bone, child, dir) {
+  bone.updateWorldMatrix(true, true);
+  const a = bone.getWorldPosition(_v1), b = child.getWorldPosition(_v2);
+  rotWorld(bone, _q.setFromUnitVectors(b.sub(a).normalize(), dir.clone().normalize()));
+}
+async function loadInterviewer(i) {
+  const m = MODELS[i], base = `models/${m.n}/`;
+  const o = await fbx.loadAsync(base + m.n + '_facial.fbx');
+  o.scale.setScalar(.01);                       // cm → m
+  const mats = {
+    body: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_body_color.jpg', 1), normalMap: tex(base + m.p + '_body_normal.jpg'), roughness: .78 }),
+    head: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_head_color.jpg', 1), normalMap: tex(base + m.p + '_head_normal.jpg'), roughness: .62 }),
+    opacity: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_opacity_color.png', 1), transparent: false, alphaTest: .45, side: THREE.DoubleSide, roughness: .8 })
+  };
+  let mesh = null; const B = {};
+  o.traverse(c => {
+    if (c.isBone) B[c.name.replace('Bip01_', '')] = c;
+    if (c.isMesh) {
+      mesh = c; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false;
+      c.material = [].concat(c.material).map(x => /opacity/i.test(x.name) ? mats.opacity : /head/i.test(x.name) ? mats.head : mats.body);
+    }
+  });
+  const holder = new THREE.Group(); holder.add(o); scene.add(holder);
+  holder.position.set(seats[i], 0, deskZ - .62);
+  holder.updateMatrixWorld(true);
+  // 앞(학생 쪽 +z)을 보게: 왼다리가 +x에 있어야 +z를 보는 것
+  if (B.L_Thigh.getWorldPosition(new THREE.Vector3()).x < B.R_Thigh.getWorldPosition(new THREE.Vector3()).x) { o.rotation.y = Math.PI; holder.updateMatrixWorld(true); }
+  // 앉은 자세
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  rotWorld(B.Spine, _q.setFromAxisAngle(V(1, 0, 0), .06));
+  for (const [s, sg] of [['L', 1], ['R', -1]]) {
+    aim(B[s + '_Thigh'], B[s + '_Calf'], V(sg * .12, -.05, 1));
+    aim(B[s + '_Calf'], B[s + '_Foot'] || B[s + '_Calf'].children[0], V(0, -1, .12));
+    aim(B[s + '_UpperArm'], B[s + '_Forearm'], V(sg * .12, -.8, .55));
+    aim(B[s + '_Forearm'], B[s + '_Hand'], V(-sg * .32, -.04, 1));
+  }
+  holder.updateMatrixWorld(true);
+  // 엉덩이를 의자 높이(약 0.53m)에 맞추기
+  const hipY = B.L_Thigh.getWorldPosition(new THREE.Vector3()).y;
+  holder.position.y += .58 - hipY;
+  holder.updateMatrixWorld(true);
+  // 팔뚝이 책상 위에 오도록 살짝 위아래 맞추기 (손목 높이 → 책상+3cm)
+  const wristY = B.L_Hand.getWorldPosition(new THREE.Vector3()).y;
+  if (Math.abs(wristY - (deskY + .05)) > .02) {
+    for (const s of ['L', 'R']) rotWorld(B[s + '_UpperArm'], _q.setFromAxisAngle(V(1, 0, 0), -Math.max(-.5, Math.min(.5, (deskY + .05 - wristY) * 1.6))));
+  }
+  const dict = mesh.morphTargetDictionary, idx = k => { const key = Object.keys(dict).find(x => x.endsWith(k)); return key === undefined ? -1 : dict[key]; };
+  const face = { jaw: idx('AK_25_JawOpen'), aa: idx('AA_VI_10_aa'), o: idx('AA_VI_13_O'), e: idx('AA_VI_11_E'), blink: idx('AU_45_Blink'), smileL: idx('AK_44_MouthSmileLeft'), smileR: idx('AK_45_MouthSmileRight') };
+  const p = interviewers[i];
+  p.g.visible = false;                          // 임시 인물 숨기기
+  Object.assign(p, { model: true, holder, mesh, B, face, neckQ: B.Neck.quaternion.clone(), headQ: B.Head.quaternion.clone(), nextBlink: 1 + Math.random() * 3, blinkT: -1, mouth: 0 });
+}
+Promise.all(MODELS.map((_, i) => loadInterviewer(i).catch(e => console.warn('면접관 모델을 못 불러옴', i, e)))).then(() => { window.modelsReady = true; });
+
 /* ---------- 빛 ---------- */
 scene.add(new THREE.HemisphereLight('#f4f6ff', '#8a7a66', .55));
 const sun = new THREE.DirectionalLight('#fff4e2', 2.2);
@@ -289,7 +360,7 @@ const P = {
   stand: new THREE.Vector3(0, EYE_STAND, studentZ + .55),
   sit: new THREE.Vector3(0, EYE_SIT, studentZ + .1)
 };
-const LOOK = { door: new THREE.Vector3(doorX, 1.5, 0), panel: new THREE.Vector3(0, 1.28, deskZ - .7) };
+const LOOK = { door: new THREE.Vector3(doorX, 1.5, 0), panel: new THREE.Vector3(0, 1.36, deskZ - .7) };
 camera.position.copy(P.hall); camera.lookAt(doorX, 1.5, D / 2 - 2);
 
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -338,6 +409,38 @@ window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };  // 2단�
 let speaking = -1;
 window.setSpeaker = i => { speaking = i; };
 
+/** 진짜 인물: 학생 쪽으로 고개, 숨쉬기, 눈 깜빡임, 말할 때 입 */
+window.mouthLevel = null;   // 0~1 (나중에 목소리 크기를 넣으면 실제 소리에 맞춰 움직임)
+function animateModel(p, i, t) {
+  const { B, face, mesh } = p, inf = mesh.morphTargetInfluences;
+  // 고개: 기본 자세로 되돌린 뒤 학생 쪽으로 조금
+  B.Neck.quaternion.copy(p.neckQ); B.Head.quaternion.copy(p.headQ);
+  const hp = B.Head.getWorldPosition(new THREE.Vector3()), to = camera.position.clone().sub(hp);
+  const yaw = Math.atan2(to.x, to.z), pitch = Math.atan2(to.y, Math.hypot(to.x, to.z));
+  p.yaw = (p.yaw ?? yaw) + (yaw - (p.yaw ?? yaw)) * .05;
+  const talk = speaking === i;
+  rotWorld(B.Neck, _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw * .45));
+  rotWorld(B.Head, _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw * .35));
+  const nod = Math.sin(t * .7 + i * 2) * .02 + (talk ? Math.sin(t * 2.4) * .025 : 0);
+  rotWorld(B.Head, _q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch * .5 + nod));
+  // 숨쉬기
+  p.holder.position.y += Math.sin(t * 1.4 + i) * .00004;
+  // 눈 깜빡임
+  if (face.blink >= 0) {
+    if (p.blinkT < 0 && t > p.nextBlink) p.blinkT = t;
+    let b = 0; if (p.blinkT >= 0) { const k = (t - p.blinkT) / .16; b = k < 1 ? Math.sin(k * Math.PI) : 0; if (k >= 1) { p.blinkT = -1; p.nextBlink = t + 2 + Math.random() * 4; } }
+    inf[face.blink] = b;
+  }
+  // 입: 말하는 사람만. 소리 크기가 없으면 말하는 듯한 리듬으로
+  let lv = 0;
+  if (talk) lv = window.mouthLevel ?? Math.max(0, Math.sin(t * 11) * .5 + Math.sin(t * 7.3) * .3 + .2);
+  p.mouth += (lv - p.mouth) * .35;
+  if (face.jaw >= 0) inf[face.jaw] = p.mouth * .45;
+  if (face.aa >= 0) inf[face.aa] = p.mouth * .55;
+  if (face.o >= 0) inf[face.o] = talk ? Math.max(0, Math.sin(t * 5.1)) * p.mouth * .4 : 0;
+  if (face.smileL >= 0) { inf[face.smileL] = .12; inf[face.smileR] = .12; }   // 부드러운 표정
+}
+
 const $ = s => document.querySelector(s);
 $('#enter').onclick = enterRoom;
 
@@ -349,6 +452,7 @@ renderer.setAnimationLoop(() => {
     if (k >= 1) { tweens.splice(i, 1); w.res(); }
   }
   interviewers.forEach((p, i) => {
+    if (p.model) { animateModel(p, i, t); return; }
     p.g.position.y = Math.sin(t * 1.3 + i) * .004;                          // 숨쉬기
     const look = new THREE.Vector3().subVectors(camera.position, p.head.getWorldPosition(new THREE.Vector3()));
     p.head.rotation.y += (Math.atan2(look.x, look.z) * .7 - p.head.rotation.y) * .05;  // 학생 쪽으로 고개

@@ -1,0 +1,4 @@
+면접관 3D 인물: Microsoft Rocketbox Avatar Library (MIT License)
+https://github.com/microsoft/Microsoft-Rocketbox
+- Business_Male_01 → 면접관 A, Business_Male_02 → 면접관 B, Business_Female_01 → 면접관 C
+- 그림 파일은 앱용으로 크기를 줄여 JPG/PNG로 바꿈. 원본 라이선스는 LICENSE_Rocketbox.md
