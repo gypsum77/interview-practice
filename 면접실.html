@@ -25,6 +25,13 @@
   button.go{width:100%;border:0;border-radius:14px;padding:15px;font:700 16px Pretendard,sans-serif;background:#fff;color:var(--navy);cursor:pointer}
   button.go:hover{background:#e8edff}
   .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:#c8cfe0;background:rgba(11,16,32,.5);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;transition:opacity .6s}
+  .cam{position:absolute;right:20px;bottom:20px;width:220px;border-radius:14px;overflow:hidden;background:rgba(11,16,32,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);transition:opacity .4s}
+  .cam video{width:100%;display:block;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover;background:#000}
+  .camst{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:8px 10px 4px}
+  .camst i{width:8px;height:8px;border-radius:50%;background:#98a2b3;flex:none}
+  .cambtn{display:flex;gap:6px;padding:6px 8px 9px}
+  .cambtn button{flex:1;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 4px;font:600 11.5px Pretendard,sans-serif;cursor:pointer}
+  .cambtn button:hover{background:rgba(255,255,255,.16)}
   .fade{position:fixed;inset:0;background:#000;pointer-events:none;transition:opacity 1.2s}
   .hidden{opacity:0;pointer-events:none}
 </style>
@@ -47,6 +54,11 @@
     <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
     <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
     <button class="go" id="enter">면접실 입장</button>
+  </div>
+  <div class="cam hidden" id="camBox">
+    <video id="camV" playsinline muted></video>
+    <div class="camst"><i id="camDot"></i><span id="camTxt">카메라 준비 중</span></div>
+    <div class="cambtn"><button id="btnRecenter">정면 다시 맞추기</button><button id="btnMode">마우스로 보기</button></div>
   </div>
   <div class="hint hidden" id="hint">마우스를 움직이거나 고개를 살짝 돌려 면접관을 바라보세요</div>
 </div>
@@ -274,8 +286,8 @@ const interviewers = seats.map((x, i) => {
 });
 
 /* ---------- 사람 같은 면접관: Microsoft Rocketbox (MIT 라이선스) ----------
-   A: Business_Male_01, B: Business_Male_02, C: Business_Female_01 (목소리 순서와 같음) */
-const MODELS = [{ n: 'Business_Male_01', p: 'm005' }, { n: 'Business_Male_02', p: 'm008' }, { n: 'Business_Female_01', p: 'f014' }];
+   A: Business_Male_01, B: Business_Male_02, C: Business_Female_03 (목소리 순서와 같음) */
+const MODELS = [{ n: 'Business_Male_01', p: 'm005' }, { n: 'Business_Male_02', p: 'm008' }, { n: 'Business_Female_03', p: 'f016' }];
 const texL = new THREE.TextureLoader();
 const tex = (u, srgb) => { const t = texL.load(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const fbx = new FBXLoader();
@@ -394,16 +406,81 @@ async function enterRoom() {
   doorPivot.rotation.y = 0;
   seated = true;
   $('#hint').classList.remove('hidden'); setTimeout(() => $('#hint').classList.add('hidden'), 6000);
+  Head.recenter();   // 앉은 자세를 정면으로
 }
 
 /* ---------- 앉은 뒤 시선: 마우스(나중에 고개 방향)로 좌우·위아래 ---------- */
 const view = { yaw: 0, pitch: 0, ty: 0, tp: 0 };
 addEventListener('mousemove', e => {
-  if (!seated) return;
+  if (!seated || Head.active) return;
   view.ty = -((e.clientX / innerWidth) - .5) * 2 * 0.55;     // 좌우 약 ±31°
   view.tp = -((e.clientY / innerHeight) - .5) * 2 * 0.18;    // 위아래 약 ±10°
 });
-window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };  // 2단계: 카메라 고개 방향을 여기에 연결
+window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };
+
+/* ---------- 웹캠 고개 방향 → 시선 ----------
+   코끝이 얼굴 가운데에서 얼마나 벗어났는지로 고개 방향을 잰다.
+   (내가 왼쪽으로 고개를 돌리면 화면도 왼쪽, 숙이면 아래) */
+const Head = {
+  active: false, lm: null, base: null, first: [], stream: null, timer: null, lost: 0, mode: 'head',
+  async start() {
+    const box = $('#camBox'); box.classList.remove('hidden');
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+    } catch (e) { this.state('off', '카메라를 쓸 수 없어 마우스로 봐요'); $('#btnMode').disabled = true; return; }
+    const v = $('#camV'); v.srcObject = this.stream; await v.play();
+    this.state('wait', '얼굴 인식 도구 불러오는 중…');
+    try {
+      const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+      const vision = await import(V + '/vision_bundle.mjs');
+      const fs = await vision.FilesetResolver.forVisionTasks(V + '/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1 });
+      try { this.lm = await vision.FaceLandmarker.createFromOptions(fs, opts('GPU')); }
+      catch (e) { this.lm = await vision.FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+    } catch (e) { this.state('off', '얼굴 인식을 못 불러와 마우스로 봐요'); return; }
+    this.active = this.mode === 'head';
+    this.recenter();
+    this.timer = setInterval(() => this.tick(v), 66);
+  },
+  recenter() { this.base = null; this.first = []; if (this.lm) this.state('wait', '정면을 보세요 · 맞추는 중'); },
+  tick(v) {
+    if (!this.lm || v.readyState < 2) return;
+    const r = this.lm.detectForVideo(v, performance.now());
+    const L = r.faceLandmarks && r.faceLandmarks[0];
+    if (!L) { if (++this.lost > 8) { this.state('none', '얼굴이 안 보여요'); if (this.active) { view.ty *= .9; view.tp *= .9; } } return; }
+    this.lost = 0;
+    const fw = Math.hypot(L[454].x - L[234].x, L[454].y - L[234].y) || .2;
+    const fh = Math.hypot(L[152].x - L[10].x, L[152].y - L[10].y) || .25;
+    // 카메라 영상은 좌우가 뒤집히지 않은 원본: 내가 왼쪽으로 돌면 코끝 x가 커진다
+    const ox = (L[1].x - (L[234].x + L[454].x) / 2) / fw;
+    const oy = (L[1].y - (L[10].y + L[152].y) / 2) / fh;
+    if (!this.base) {
+      this.first.push([ox, oy]);
+      if (this.first.length >= 15) {
+        const n = this.first.length; this.base = [this.first.reduce((a, x) => a + x[0], 0) / n, this.first.reduce((a, x) => a + x[1], 0) / n];
+        this.state('ok', this.mode === 'head' ? '고개로 보는 중' : '마우스로 보는 중');
+      }
+      return;
+    }
+    if (!this.active) return;
+    const dz = (x, d) => Math.abs(x) < d ? 0 : x - Math.sign(x) * d;
+    const yaw = Math.max(-.62, Math.min(.62, dz(ox - this.base[0], .025) * 2.6));
+    const pitch = Math.max(-.22, Math.min(.22, -dz(oy - this.base[1], .02) * 1.8));
+    view.ty = yaw; view.tp = pitch;
+    this.state('ok', '고개로 보는 중');
+  },
+  state(kind, text) {
+    $('#camDot').style.background = { ok: '#12b76a', wait: '#f79009', none: '#f04438', off: '#98a2b3' }[kind];
+    $('#camTxt').textContent = text;
+  }
+};
+/** 지금 바라보는 면접관 번호 (0,1,2) 또는 -1. 4단계에서 '말하는 면접관을 본 비율'에 씀 */
+window.gazeTarget = () => {
+  const dist = camera.position.z - (deskZ - .7);
+  let best = -1, bd = .16;
+  seats.forEach((x, i) => { const a = Math.atan2(-(x - camera.position.x), dist); const d = Math.abs(a - view.yaw); if (d < bd) { bd = d; best = i; } });
+  return best;
+};
 
 /* ---------- 면접관 움직임: 숨쉬기, 가끔 끄덕임, 말하는 사람 입 ---------- */
 let speaking = -1;
@@ -442,7 +519,14 @@ function animateModel(p, i, t) {
 }
 
 const $ = s => document.querySelector(s);
-$('#enter').onclick = enterRoom;
+$('#enter').onclick = () => { Head.start(); enterRoom(); };   // 버튼을 누른 순간 카메라 허락을 받는다
+$('#btnRecenter').onclick = () => { Head.recenter(); view.ty = view.tp = 0; };
+$('#btnMode').onclick = () => {
+  Head.mode = Head.mode === 'head' ? 'mouse' : 'head';
+  Head.active = Head.mode === 'head' && !!Head.lm;
+  $('#btnMode').textContent = Head.mode === 'head' ? '마우스로 보기' : '고개로 보기';
+  Head.state(Head.lm ? 'ok' : 'off', Head.mode === 'head' ? '고개로 보는 중' : '마우스로 보는 중');
+};
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -473,7 +557,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // 캡처·시험용: 주소 끝에 #seated 를 붙이면 바로 앉은 화면
-if (location.hash === '#seated') { $('#mission').classList.add('hidden'); camera.position.copy(P.sit); seated = true; setSpeaker(1); }
+if (location.hash === '#seated') { $('#mission').classList.add('hidden'); camera.position.copy(P.sit); seated = true; setSpeaker(1); Head.start(); }
 if (location.hash === '#door') { $('#mission').classList.add('hidden'); doorPivot.rotation.y = -1.45; camera.position.copy(P.door); lookAt.copy(LOOK.panel); }
 </script>
 </body>
