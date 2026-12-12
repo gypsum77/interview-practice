@@ -511,8 +511,8 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   scrollTo(0, 0);
 });
 
-const SRC_CLASS = { '학교 예상질문': 's1', '생기부 AI': 's2', '학교자료 AI': 's4', '공통질문': 's3' };
-const SRC_SHORT = { '학교 예상질문': '학교', '생기부 AI': '생기부', '학교자료 AI': '학교 AI', '공통질문': '공통' };
+const SRC_CLASS = { '학교 예상질문': 's1', '생기부 AI': 's2', '자소서 AI': 's2', '학교자료 AI': 's4', '공통질문': 's3' };
+const SRC_SHORT = { '학교 예상질문': '학교', '생기부 AI': '생기부', '자소서 AI': '자소서', '학교자료 AI': '학교 AI', '공통질문': '공통' };
 
 function questions() { return S.data?.questions || []; }
 
@@ -663,11 +663,15 @@ function pickMock(n) {
 /* ---------- 알기 ---------- */
 function renderKnow() {
   const sc = S.data.school || {}, me = S.data.student || {};
-  const tabs = ['학교', '내 생기부', '키워드 카드', '답하는 틀', '당일 규칙', '자료'];
+  const tabs = ['학교', '내 생기부', '내 자소서', '키워드 카드', '답하는 틀', '당일 규칙', '자료'];
   $('#knowChips').innerHTML = tabs.map(t => `<button class="chip ${t === S.knowTab ? 'on' : ''}">${t}</button>`).join('');
   $('#knowChips').querySelectorAll('button').forEach(b => b.onclick = () => { S.knowTab = b.textContent; renderKnow(); });
   const colors = ['blue', 'pink', 'mint', 'yel', 'peach', 'lav'];
   const emo = { 면접방식: '🪑', 평가: '🎓', 인재상: '🌱', 교육과정: '📚', 일정: '🗓️', 팁: '💡' };
+  const srcs = me.sources || [];
+  const hasSaengFile = srcs.some(s => /^생기부\//.test(s));
+  const hasJasoFile = srcs.some(s => /^자기소개서/.test(s));
+  const isJasoItem = x => /자기소개서|자소서/.test(x?.area || '');
   let h = '';
   if (S.knowTab === '학교') {
     if (!sc.cards) h = `<div class="card">아직 학교 정리가 없어요. 학교 자료를 넣은 뒤 아래 '자료' 칸에서 다시 읽기를 눌러 주세요.</div>`;
@@ -677,11 +681,34 @@ function renderKnow() {
       h += sc.cards.map((c, i) => `<div class="card ${colors[i % colors.length]}"><h2>${esc(c.title)}</h2><div class="inner">${esc(c.body)}</div></div>`).join('');
     }
   } else if (S.knowTab === '내 생기부') {
-    if (!me.summary || !me.summary.length) h = `<div class="card">아직 생기부 정리가 없어요. 선생님께 생기부 파일을 학생 폴더의 '생기부'에 넣어 달라고 하세요.</div>`;
+    const sg = me.saeng || (!hasJasoFile && (me.summary || []).length ? me : (hasSaengFile ? {
+      summary: (me.summary || []).filter(x => !isJasoItem(x)),
+      strengths: me.strengths || [],
+      weak: me.weak || []
+    } : null));
+    if (!sg || !sg.summary || !sg.summary.length) h = `<div class="card">아직 생기부 정리가 없어요. 선생님께 생기부 파일을 학생 폴더의 '생기부'에 넣어 달라고 하세요.</div>`;
     else {
-      h += `<div class="card mint"><h2>내 강점</h2>${(me.strengths || []).map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
-      if ((me.weak || []).length) h += `<div class="card peach"><h2>면접관이 파고들 곳</h2>${me.weak.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
-      h += `<div class="card blue"><h2>생기부 핵심 활동</h2>${me.summary.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
+      h += `<div class="card mint"><h2>내 강점</h2>${(sg.strengths || []).map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      if ((sg.weak || []).length) h += `<div class="card peach"><h2>면접관이 파고들 곳</h2>${sg.weak.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      h += `<div class="card blue"><h2>생기부 핵심 활동</h2>${sg.summary.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
+    }
+  } else if (S.knowTab === '내 자소서') {
+    const jasoFiles = srcs.filter(s => /^자기소개서/.test(s));
+    const jasoOnly = !hasSaengFile && hasJasoFile;
+    const js = me.jaso || (jasoOnly && (me.summary || []).length ? me : null);
+    const jasoItems = (me.summary || []).filter(isJasoItem);
+    if (js && js.summary && js.summary.length) {
+      if ((js.strengths || []).length) h += `<div class="card mint"><h2>자소서에서 드러난 강점</h2>${js.strengths.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      if ((js.weak || []).length) h += `<div class="card peach"><h2>면접관이 파고들 곳</h2>${js.weak.map(s => `<div class="inner">${esc(s)}</div>`).join('')}</div>`;
+      h += `<div class="card blue"><h2>자소서 핵심 내용</h2>${js.summary.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
+    } else if (jasoItems.length || jasoFiles.length) {
+      if (jasoItems.length) h += `<div class="card blue"><h2>자소서 핵심 내용</h2>${jasoItems.map(s => `<div class="inner"><span class="tag">${esc(s.area)}</span> ${esc(s.point)}</div>`).join('')}</div>`;
+      else h += `<div class="card">자소서 파일은 올라와 있는데 아직 AI 정리가 없어요. '자료' 칸에서 자료 다시 읽기를 눌러 주세요.</div>`;
+    } else {
+      h = `<div class="card">아직 자소서 정리가 없어요. 선생님께 자기소개서 파일을 학생 폴더의 '자기소개서_기타'에 넣어 달라고 하세요.</div>`;
+    }
+    if (jasoFiles.length) {
+      h += `<div class="card"><h2>연결된 자소서 파일</h2><ul class="clean">${jasoFiles.map(s => `<li>${esc(s.replace(/^자기소개서[^/]*\//, ''))}</li>`).join('')}</ul></div>`;
     }
   } else if (S.knowTab === '키워드 카드') {
     const kw = getKw(), qs = questions().filter(q => (kw[q.id] || []).some(Boolean));
@@ -709,7 +736,7 @@ function renderKnow() {
     const skip = [...(sc.skipped || []), ...(me.skipped || [])];
     h = `<div class="card"><h2>AI가 읽은 자료</h2>${src.length ? `<ul class="clean">${src.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="muted">아직 없어요.</p>'}
       ${skip.length ? `<div class="banner">못 읽은 파일: ${skip.map(esc).join(', ')}</div>` : ''}
-      <p class="muted">정리한 때: ${esc((sc.updated || '').slice(0, 10))} ${me.updated ? '· 생기부 ' + esc(me.updated.slice(0, 10)) : ''}</p>
+      <p class="muted">정리한 때: ${esc((sc.updated || '').slice(0, 10))} ${me.updated ? '· 내 자료 ' + esc(me.updated.slice(0, 10)) : ''}</p>
       <button class="btn2" onclick="prepare(true)">자료 다시 읽고 질문 새로 만들기</button></div>`;
   }
   $('#knowBody').innerHTML = h;
