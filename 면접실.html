@@ -14,6 +14,9 @@
   .top{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:center}
   .badge{background:rgba(11,16,32,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
   .badge b{color:#9db1ff}
+  .tr{display:flex;gap:8px;align-items:center}
+  .quit{color:#fff;cursor:pointer;font-family:inherit;background:rgba(180,35,24,.55);border-color:rgba(253,162,155,.4)}
+  .quit:hover{background:rgba(180,35,24,.8)}
   .mission{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 40px));background:rgba(11,16,32,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);transition:opacity .5s}
   .mission .eyebrow{font-size:13px;color:#9db1ff;font-weight:700}
   .mission h1{margin:6px 0 4px;font-size:26px;letter-spacing:-.03em}
@@ -63,6 +66,28 @@
   .rbtn a{background:#2f54eb;border-color:#2f54eb;color:#fff}
   .spin{display:inline-block;width:12px;height:12px;border:2px solid #c9d4ff;border-top-color:#2f54eb;border-radius:50%;animation:sp .8s linear infinite;margin-right:7px;vertical-align:-1px}
   @keyframes sp{to{transform:rotate(360deg)}}
+  canvas{touch-action:none}
+  @media (max-width:760px), (max-height:520px){
+    .top{left:10px;right:10px;top:max(10px,env(safe-area-inset-top))}
+    .badge{font-size:12px;padding:7px 10px;border-radius:10px}
+    .mission{padding:20px 18px 16px;width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box}
+    .mission h1{font-size:22px}.mission p{font-size:13px}
+    .grid3 b{font-size:19px}.grid3 div{padding:9px 4px}
+    .qbox{left:8px;right:8px;transform:none;width:auto;min-width:0;bottom:max(8px,env(safe-area-inset-bottom));padding:12px 13px 10px;border-radius:14px}
+    .qtext{font-size:15.5px;margin:6px 0 8px;max-height:30vh;overflow:auto}
+    #qDone{padding:11px 14px}
+    .hint{bottom:auto;top:58px;white-space:nowrap;font-size:12px}
+    .rin{width:calc(100% - 16px);margin:8px 0;padding:18px 14px 14px;border-radius:16px}
+    .rbtn{flex-direction:column}
+  }
+  @media (max-height:520px){
+    .qbox{left:50%;right:auto;transform:translateX(-50%);width:min(640px,calc(100% - 16px));padding:8px 12px 6px}
+    .qtext{font-size:14px;margin:3px 0 5px;max-height:18vh}
+    .qtop{font-size:12px}.tag{padding:1px 7px}
+    .qstate{font-size:11.5px;margin-top:3px;min-height:0}.qlive{display:none}
+    #qDone{padding:7px 12px;font-size:13px}
+  }
+  .lite .cam{display:none}
   .fade{position:fixed;inset:0;background:#000;pointer-events:none;transition:opacity 1.2s}
   .hidden{opacity:0;pointer-events:none}
 </style>
@@ -77,7 +102,7 @@
 <div class="hud">
   <div class="top">
     <div class="badge" id="where">김포외고 · 입학 면접실</div>
-    <div class="badge" id="clock">면접 시간 <b>10:00</b></div>
+    <div class="tr"><button class="badge quit hidden" id="quit">면접 그만하기</button><div class="badge" id="clock">면접 시간 <b>10:00</b></div></div>
   </div>
   <div class="mission" id="mission">
     <div class="eyebrow">오늘의 미션</div>
@@ -117,13 +142,16 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------- 기본 ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// 휴대폰·태블릿(손가락 화면)은 가벼운 모드: 작은 그림, 빛 계산 줄이기, 손가락으로 보기 (주소에 ?lite 를 붙여도 됨)
+const LITE = /lite/.test(location.search) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches);
+if (LITE) document.documentElement.classList.add('lite');
+const renderer = new THREE.WebGLRenderer({ antialias: !LITE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -133,7 +161,8 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 60);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const fitView = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 64 : 50; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+fitView(); addEventListener('resize', fitView);
 
 /* ---------- 재질 (캔버스로 만든 무늬) ---------- */
 function canvasTex(w, h, draw, repeat = [1, 1]) {
@@ -190,7 +219,7 @@ const M = {
 const TL = new THREE.TextureLoader(), ENV = 'models/env/';
 function pbr(name, tile, opt = {}, useMap = true) {
   const ld = (k, srgb) => { const t = TL.load(ENV + name + '_' + k + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const m = new THREE.MeshStandardMaterial(Object.assign({ normalMap: ld('nor'), roughnessMap: ld('rough'), roughness: 1 }, useMap ? { map: ld('diff', 1) } : {}, opt));
+  const m = new THREE.MeshStandardMaterial(Object.assign(LITE ? { roughness: .85 } : { normalMap: ld('nor'), roughnessMap: ld('rough'), roughness: 1 }, useMap ? { map: ld('diff', 1) } : {}, opt));
   m.userData.tile = tile; return m;
 }
 Object.assign(M, {
@@ -265,7 +294,7 @@ for (const z of winZ) {
 // 창밖: 학교 마당 사진(360°)을 배경으로
 const view360 = TL.load(ENV + 'school_quad_view_2k.jpg'); view360.mapping = THREE.EquirectangularReflectionMapping; view360.colorSpace = THREE.SRGBColorSpace;
 scene.background = view360; scene.backgroundRotation = new THREE.Euler(0, 1.2, 0); scene.backgroundIntensity = 1.05;
-new RGBELoader().load(ENV + 'school_quad_1k.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; scene.environmentIntensity = .45; scene.environmentRotation = new THREE.Euler(0, 1.2, 0); t.dispose(); });
+if (!LITE) new RGBELoader().load(ENV + 'school_quad_1k.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; scene.environmentIntensity = .45; scene.environmentRotation = new THREE.Euler(0, 1.2, 0); t.dispose(); });
 // 천장 조명 판
 for (const x of [-2, 0, 2]) for (const z of [-2.8, -.4, 2]) {
   const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .6), M.light); p.rotation.x = Math.PI / 2; p.position.set(x, H - .01, z); scene.add(p);
@@ -352,7 +381,7 @@ function plant(x, z) {
     l.rotation.set(Math.random(), a, Math.random() * .8); l.castShadow = true; scene.add(l);
   }
 }
-gltf.load(ENV + 'potted_plant_02/potted_plant_02.gltf', g => { placeModel(g.scene, 1.25, -3.3, 0, -3.7); placeModel(g.scene.clone(), 1.25, 3.3, 0, -3.7, 1.3); }, undefined, () => { plant(-3.3, -3.8); plant(3.4, -3.8); });
+if (LITE) { plant(-3.3, -3.8); plant(3.4, -3.8); } else gltf.load(ENV + 'potted_plant_02/potted_plant_02.gltf', g => { placeModel(g.scene, 1.25, -3.3, 0, -3.7); placeModel(g.scene.clone(), 1.25, 3.3, 0, -3.7, 1.3); }, undefined, () => { plant(-3.3, -3.8); plant(3.4, -3.8); });
 
 /* ---------- 면접관 책상 (긴 책상 + 앞가림판 + 명패) ---------- */
 const deskZ = -2.4, deskY = .74;
@@ -433,9 +462,9 @@ async function loadInterviewer(i) {
   const o = await fbx.loadAsync(base + m.n + '_facial.fbx');
   o.scale.setScalar(.01);                       // cm → m
   const mats = {
-    body: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_body_color.jpg', 1), normalMap: tex(base + m.p + '_body_normal.jpg'), roughness: .78 }),
-    head: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_head_color.jpg', 1), normalMap: tex(base + m.p + '_head_normal.jpg'), roughness: .62 }),
-    opacity: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_opacity_color.png', 1), transparent: false, alphaTest: .45, side: THREE.DoubleSide, roughness: .8 })
+    body: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_body_color.jpg', 1), normalMap: LITE ? null : tex(base + m.p + '_body_normal.jpg'), roughness: .78 }),
+    head: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_head_color.jpg', 1), normalMap: LITE ? null : tex(base + m.p + '_head_normal.jpg'), roughness: .62 }),
+    opacity: new THREE.MeshStandardMaterial({ map: tex(base + m.p + (LITE ? '_opacity_color_m.png' : '_opacity_color.png'), 1), transparent: false, alphaTest: .45, side: THREE.DoubleSide, roughness: .8 })
   };
   let mesh = null; const B = {};
   o.traverse(c => {
@@ -481,7 +510,7 @@ Promise.all(MODELS.map((_, i) => loadInterviewer(i).catch(e => console.warn('면
 scene.add(new THREE.HemisphereLight('#f4f6ff', '#8a7a66', .55));
 const sun = new THREE.DirectionalLight('#fff4e2', 2.2);
 sun.position.set(7, 5, -1); sun.target.position.set(0, 0, -1.5); scene.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+sun.castShadow = true; sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 const fill = new THREE.PointLight('#fff1dc', 6, 9, 2); fill.position.set(0, 2.7, -1.6); scene.add(fill);
 const fill2 = new THREE.PointLight('#fff1dc', 4, 9, 2); fill2.position.set(0, 2.7, 1.5); scene.add(fill2);
 
@@ -539,6 +568,19 @@ addEventListener('mousemove', e => {
   view.tp = -((e.clientY / innerHeight) - .5) * 2 * 0.18;    // 위아래 약 ±10°
 });
 window.setGaze = (yaw, pitch) => { view.ty = yaw; view.tp = pitch; };
+let drag = null, lastTouch = 0;
+renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY, ty: view.ty, tp: view.tp }; });
+addEventListener('pointermove', e => {
+  if (!drag || !seated || Head.active) return;
+  view.ty = Math.max(-.62, Math.min(.62, drag.ty + (e.clientX - drag.x) / innerWidth * 1.4));
+  view.tp = Math.max(-.22, Math.min(.22, drag.tp + (e.clientY - drag.y) / innerHeight * .6));
+  lastTouch = performance.now();
+});
+addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
+/** 면접관 i를 바라보는 좌우 각도 */
+const yawTo = i => Math.atan2(-(seats[i] - camera.position.x), camera.position.z - (deskZ - .7));
+/** 세로 화면에서는 한 번에 한 명만 보이니, 말하기 시작한 면접관 쪽으로 시선을 돌려 준다 (방금 손가락으로 움직였으면 그대로) */
+function turnTo(i) { if (i < 0 || Head.active || innerWidth > innerHeight || performance.now() - lastTouch < 2500) return; view.ty = yawTo(i); view.tp = 0; }
 
 /* ---------- 웹캠 고개 방향 → 시선 ----------
    코끝이 얼굴 가운데에서 얼마나 벗어났는지로 고개 방향을 잰다.
@@ -608,7 +650,7 @@ window.gazeTarget = () => {
 
 /* ---------- 면접관 움직임: 숨쉬기, 가끔 끄덕임, 말하는 사람 입 ---------- */
 let speaking = -1;
-window.setSpeaker = i => { speaking = i; };
+window.setSpeaker = i => { speaking = i; turnTo(i); };
 
 /** 진짜 인물: 학생 쪽으로 고개, 숨쉬기, 눈 깜빡임, 말할 때 입 */
 window.mouthLevel = null;   // 0~1 (나중에 목소리 크기를 넣으면 실제 소리에 맞춰 움직임)
@@ -645,11 +687,12 @@ function animateModel(p, i, t) {
 const $ = s => document.querySelector(s);
 $('#enter').onclick = async () => {                          // 버튼을 누른 순간 카메라·마이크 허락을 받는다
   if (!TOKEN) return (location.href = 'index.html');
-  $('#enter').disabled = true; $('#enter').textContent = '카메라·마이크 허락을 기다려요…';
+  $('#enter').disabled = true; $('#enter').textContent = LITE ? '마이크 허락을 기다려요…' : '카메라·마이크 허락을 기다려요…';
   try { audioCtx().resume(); } catch (e) {}
   const vs = await openMedia();
   if (!micStream) { $('#enter').disabled = false; $('#enter').textContent = '마이크를 허락한 뒤 다시 눌러 주세요'; return; }
-  Head.start(vs);
+  if (LITE) { if (vs) vs.getTracks().forEach(t => t.stop()); } else Head.start(vs);
+  $('#quit').classList.remove('hidden');
   await enterRoom();
   runInterview();
 };
@@ -677,14 +720,30 @@ const PANEL = ['면접관 A', '면접관 B', '면접관 C'];
 const LINES = { hello: '안녕하세요. 자리에 앉으세요. 지금부터 면접을 시작하겠습니다.', bye: '수고하셨습니다. 이것으로 면접을 마치겠습니다.', ok: '네, 잘 들었습니다.' };
 const recentKey = 'iv_room_recent_' + TOKEN.split('.')[0];
 const R = { boot: null, qs: null, qsErr: null, results: [], useFollow: true, started: false };
+let answering = false, quitRes; const quitP = new Promise(r => { quitRes = r; });
 const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 /* ---------- 목소리: 서버 음성 + 입 모양 맞추기 ---------- */
 let actx = null; const ttsCache = new Map();
 const audioCtx = () => actx || (actx = new (window.AudioContext || window.webkitAudioContext)());
-function ttsFetch(text, voice) {
+// 음성은 한 줄로 세워 하나씩 만든다 (동시에 여러 개 부탁하면 무료 한도에 걸려 기본 목소리로 바뀌던 문제)
+let ttsLine = Promise.resolve(), ttsFull = false;
+function ttsFetch(text, voice, preset) {
   const k = voice + '|' + text;
-  if (!ttsCache.has(k)) ttsCache.set(k, api('tts', { text, voice }).then(r => r.data).catch(() => { ttsCache.delete(k); return null; }));
+  if (preset) { ttsCache.set(k, Promise.resolve(preset)); return ttsCache.get(k); }
+  if (!ttsCache.has(k)) {
+    const job = async () => {
+      if (ttsFull) return null;
+      for (let n = 0; n < 2; n++) {
+        try { const r = await api('tts', { text, voice }); if (r && r.data) return r.data; }
+        catch (e) { if (/429/.test(e.message)) { ttsFull = true; return null; } }   // 오늘 무료 한도가 다 찼으면 기다리지 않고 기본 목소리로
+        await sleep(2500);
+      }
+      return null;
+    };
+    const p = ttsLine.then(job); ttsLine = p.catch(() => null);
+    ttsCache.set(k, p.then(d => { if (!d) ttsCache.delete(k); return d; }));
+  }
   return ttsCache.get(k);
 }
 function browserSay(text, voice) {
@@ -697,9 +756,12 @@ function browserSay(text, voice) {
     u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + text.length * 280); speechSynthesis.speak(u);
   });
 }
-async function say(text, voice, waitMs = 6000) {
+let curSrc = null;
+function stopVoice() { try { curSrc && curSrc.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+async function say(text, voice, waitMs = 30000) {
   setSpeaker(voice);
-  const b64 = await Promise.race([ttsFetch(text, voice), sleep(waitMs).then(() => null)]);
+  const b64 = await Promise.race([ttsFetch(text, voice), sleep(waitMs).then(() => null), quitP.then(() => null)]);
+  if (R.quit) { setSpeaker(-1); return; }
   if (b64) {
     try {
       const ctx = audioCtx(); await ctx.resume();
@@ -709,8 +771,9 @@ async function say(text, voice, waitMs = 6000) {
       const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(ctx.destination);
       const arr = new Float32Array(an.fftSize); let playing = true;
       const loop = () => { if (!playing) return; an.getFloatTimeDomainData(arr); let s = 0; for (const x of arr) s += x * x; window.mouthLevel = Math.min(1, Math.max(0, (Math.sqrt(s / arr.length) - .008) * 9)); requestAnimationFrame(loop); };
+      curSrc = src;
       await new Promise(res => { src.onended = res; src.start(); loop(); });
-      playing = false; window.mouthLevel = null; setSpeaker(-1); return;
+      curSrc = null; playing = false; window.mouthLevel = null; setSpeaker(-1); return;
     } catch (e) { window.mouthLevel = null; }
   }
   await browserSay(text, voice); setSpeaker(-1);
@@ -720,7 +783,7 @@ async function say(text, voice, waitMs = 6000) {
 let micStream = null, micAn = null;
 async function openMedia() {
   let s = null;
-  try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: 640, height: 480, facingMode: 'user' } }); }
+  try { s = await navigator.mediaDevices.getUserMedia(Object.assign({ audio: { echoCancellation: true, noiseSuppression: true } }, LITE ? {} : { video: { width: 640, height: 480, facingMode: 'user' } })); }
   catch (e) { try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e2) { s = null; } }
   if (!s) return null;
   if (s.getAudioTracks().length) {
@@ -776,7 +839,7 @@ function setMission() {
     $('#where').textContent = `${p.school} · 입학 면접실`;
     drawBanner(p.school);
   }
-  $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요.';
+  $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요.' + (LITE ? '<br><small>📱 휴대폰은 가벼운 화질로 보여요. 화면을 밀면 시선이 움직이고, 세로 화면에서는 말하는 면접관 쪽으로 저절로 돌아가요. 와이파이에서 여는 게 좋아요(처음 약 9MB).</small>' : '') + (SR ? '' : '<br><small>⚠️ 이 브라우저는 받아쓰기를 못 해서 답 글자가 저장되지 않아요. 안드로이드는 크롬, 아이폰은 사파리를 써 주세요.</small>');
   $('#mQ').textContent = RULE.n; $('#mA').textContent = RULE.answer + '초'; $('#mT').textContent = fmt(RULE.total);
   $('#clock').innerHTML = `면접 시간 <b>${fmt(RULE.total)}</b>`;
 }
@@ -827,8 +890,11 @@ function showQ(q, label) {
 }
 async function ask(q, label, limit, budgetLeft) {
   showQ(q, label);
-  $('#qState').textContent = `${PANEL[q._v]}가 묻습니다`;
+  $('#qState').innerHTML = `<span class="spin"></span>${PANEL[q._v]}가 질문을 고르고 있어요…`;
+  ttsFetch(q.q, q._v).then(() => { if ($('#qText').textContent === q.q && !answering) $('#qState').textContent = `${PANEL[q._v]}가 묻습니다`; });
   await say(q.q, q._v);
+  if (R.quit) return null;
+  answering = true;
   $('#qState').textContent = '답하는 중 · 다 말하면 [답변 마치기]';
   const recog = makeRecognizer((f, it) => { $('#qLive').textContent = (f + it).slice(-80); });
   recog && recog.start();
@@ -836,7 +902,7 @@ async function ask(q, label, limit, budgetLeft) {
   GZ = { n: 0, front: 0, none: 0, who: q._v, who_ok: 0 };
   let pressed = false; setTimeout(() => { $('#qDone').disabled = false; }, 1200);
   $('#qDone').onclick = () => { pressed = true; };
-  while (!pressed) {
+  while (!pressed && !R.quit) {
     const sec = (Date.now() - t0) / 1000;
     $('#tFill').style.width = Math.min(100, sec / limit * 100) + '%';
     $('#tFill').style.background = limit - sec < 10 ? '#f04438' : '#9db1ff';
@@ -846,7 +912,7 @@ async function ask(q, label, limit, budgetLeft) {
     if (sec >= limit) break;
     await sleep(100);
   }
-  $('#qDone').disabled = true;
+  $('#qDone').disabled = true; answering = false;
   const seconds = Math.min(limit, Math.round((Date.now() - t0) / 1000));
   const blob = await rec.stop(), answer = recog ? await recog.stop() : '';
   const g = GZ; GZ = null;
@@ -859,33 +925,51 @@ async function runInterview() {
   R.started = true; R.results = [];
   $('#qState').textContent = ''; 
   if (!R.qs) { $('#qbox').classList.remove('hidden'); $('#qText').textContent = ''; $('#qWho').textContent = ''; $('#qType').textContent = ''; $('#qNum').textContent = ''; $('#qState').textContent = '면접관이 서류를 확인하고 있어요…'; }
-  const qs = await R.qsP;
+  const qs = await Promise.race([R.qsP, quitP]);
+  if (R.quit) return finish();
   await sleep(500);
   await say(LINES.hello, 1);
+  ttsFetch(LINES.bye, 1);
   let budget = RULE.total;
   for (let i = 0; i < qs.length; i++) {
-    if (budget <= 0) break;
+    if (budget <= 0 || R.quit) break;
     const r = await ask(qs[i], `${i + 1}/${qs.length}`, Math.min(RULE.answer, budget), budget);
-    budget -= r.seconds; R.results.push(r);
+    if (!r) break;
+    budget -= r.seconds; if (r.seconds >= 3 || r.answer) R.results.push(r);
+    if (R.quit) break;
     $('#clock').innerHTML = `남은 시간 <b>${fmt(budget)}</b>`;
     if (R.useFollow) {
       $('#qLive').textContent = ''; $('#qState').textContent = '';
       // 꼬리질문은 글부터 받고(빠른 모델), 그동안 면접관이 "네, 잘 들었습니다." 하고 메모한다
-      const fqP = Promise.race([api('followUp', { type: qs[i].type, question: qs[i].q, answer: r.answer, voice: qs[i]._v, noAudio: true }), sleep(30000).then(() => null)]).catch(() => null);
-      await say(LINES.ok, qs[i]._v, 2500);
+      const fqP = Promise.race([api('followUp', { type: qs[i].type, question: qs[i].q, answer: r.answer, voice: qs[i]._v }), sleep(45000).then(() => null), quitP.then(() => null)]).catch(() => null);
+      await say(LINES.ok, qs[i]._v, 4000);
       $('#qState').textContent = `${PANEL[qs[i]._v]}가 답변을 메모하고 있어요…`;
       const fq = await fqP;
+      if (R.quit) break;
       if (fq && fq.q) {
-        ttsFetch(fq.q, qs[i]._v);
+        if (fq.ttsErr && /429/.test(fq.ttsErr)) ttsFull = true;
+        ttsFetch(fq.q, qs[i]._v, fq.audio && fq.audio.data);
         const r2 = await ask({ type: qs[i].type + ' · 꼬리질문', q: fq.q, _v: qs[i]._v, follow: true }, `${i + 1}/${qs.length} 꼬리질문`, RULE.follow, null);
-        R.results.push(r2);
+        if (r2 && (r2.seconds >= 3 || r2.answer)) R.results.push(r2);
+        if (!r2 || R.quit) break;
       }
     }
   }
   $('#qbox').classList.add('hidden');
-  await say(LINES.bye, 1);
+  if (!R.quit) await say(LINES.bye, 1);
+  finish();
+}
+function finish() {
+  $('#quit').classList.add('hidden');
+  if (!R.results.length) { location.href = 'index.html'; return; }
   showResults();
 }
+$('#quit').onclick = () => {
+  const n = R.results.length + (answering ? 1 : 0);
+  if (!confirm(n ? `면접을 여기서 마칠까요?\n지금까지 답한 ${n}개는 AI 코멘트를 받아 '기록'에 저장돼요.` : '면접을 여기서 마칠까요?\n아직 답한 게 없어서 기록은 남지 않아요.')) return;
+  R.quit = true; stopVoice(); quitRes();
+  if (!R.started) location.href = 'index.html';
+};
 
 /* ---------- 결과: AI 코멘트 받고 앱 기록에 저장 ---------- */
 const scoreText = ai => ai && ai.scores ? Object.values(ai.scores).reduce((a, b) => a + (+b || 0), 0) + '/20' : '';
@@ -938,10 +1022,11 @@ $('#followOn').onchange = e => { R.useFollow = e.target.checked; };
 if (TOKEN) {
   api('bootstrap').then(d => { R.boot = d; setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
   loadQuestions();
-  ttsFetch(LINES.hello, 1); ttsFetch(LINES.bye, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
+  ttsFetch(LINES.hello, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
 }
 setMission();
 
+if (LITE) $('#hint').textContent = '화면을 손가락으로 밀어 면접관을 바라보세요';
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const now = performance.now(), t = clock.getElapsedTime();

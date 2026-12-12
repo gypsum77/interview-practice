@@ -312,9 +312,9 @@ table.t tr[data-n]:hover{background:#f8f9fc}
         <button class="btn" id="btnMock"><svg class="i"><use href="#ic-play"/></svg>모의면접 시작</button>
       </div>
       <div class="card hidden" id="roomCard">
-        <div class="eyebrow">PC 전용</div>
+        <div class="eyebrow">PC · 휴대폰</div>
         <h2 style="font-size:18px;margin-top:4px">3D 실전 면접실</h2>
-        <p class="muted" style="margin:0 0 12px">문을 열고 들어가 면접관 3명 앞에 앉아요. 생기부 · 자소서 · 사회 이슈를 한 문항씩(각 90초, 총 4분 30초) 묻고, 답을 듣고 꼬리질문도 해요. 끝나면 AI 코멘트가 '기록'에 저장돼요. 웹캠으로 고개를 돌리면 시선이 따라가요.</p>
+        <p class="muted" style="margin:0 0 12px">문을 열고 들어가 면접관 3명 앞에 앉아요. 생기부 · 자소서 · 사회 이슈를 한 문항씩(각 90초, 총 4분 30초) 묻고, 답을 듣고 꼬리질문도 해요. 끝나면 AI 코멘트가 '기록'에 저장돼요. PC는 웹캠으로 고개를 돌리면 시선이 따라가고, 휴대폰은 화면을 밀어서 봐요(처음 열 때 와이파이 권장).</p>
         <a class="btn" href="면접실.html" style="text-decoration:none;justify-content:center"><svg class="i"><use href="#ic-play"/></svg>면접실 입장</a>
       </div>
       <div id="mockHistory"></div>
@@ -501,7 +501,7 @@ async function prepare(force) {
 
 function renderAll() {
   renderHome(); renderMock(); renderKnow(); renderRecords(); renderHelp();
-  $('#roomCard').classList.toggle('hidden', !(matchMedia('(pointer:fine)').matches && innerWidth >= 900));
+  $('#roomCard').classList.remove('hidden');
   if (location.hash === '#rec') { const b = document.querySelector('.tabs button[data-tab="tRec"]'); if (b) b.click(); history.replaceState(null, '', location.pathname); }
 }
 
@@ -748,7 +748,7 @@ function renderRecords() {
   drawGrowth($('#growth'), recs, '내 성장 그래프');
   $('#recList').innerHTML = recs.length ? recs.map((r, i) => `<div class="rec">
       <div class="muted" style="font-size:12px">${fmtTime(r.time)} · ${r.seconds}초 ${r.selfCheck ? '· ' + esc(r.selfCheck) : ''} ${r.score ? '· AI ' + esc(r.score) : ''}</div>
-      <div class="q">${esc(r.question)}</div>
+      ${r.source ? `<span class="tag" style="margin-top:4px;display:inline-block">${/면접실/.test(r.source) ? '🏫 ' : ''}${esc(r.source)}</span>` : ''}<div class="q">${esc(r.question)}</div>
       <details><summary>내 답과 조언</summary><div class="inner">${esc(r.answer || '(받아쓴 글 없음)')}</div>${r.advice ? `<div class="inner">${esc(r.advice)}</div>` : ''}${r.ai ? aiHtml(r.ai, true) : ''}</details>
       <div class="row" style="margin-top:6px">${r.audioId ? `<button class="btn2 small" data-play="${i}"><svg class="i"><use href="#ic-play"/></svg>듣기</button>` : ''}<button class="btn2 small" data-del="${i}">지우기</button></div>
     </div>`).join('') : '<div class="card muted">아직 기록이 없어요. 홈에서 첫 질문을 연습해 보세요.</div>';
