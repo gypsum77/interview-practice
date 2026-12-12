@@ -834,7 +834,7 @@ async function speak(text, voice = 0) {
   if (!text) return;
   stopSpeak();
   if (S.settings.naturalVoice) {
-    const url = await Promise.race([ttsFetch(text, voice), new Promise(r => setTimeout(() => r(null), 3500))]);
+    const url = await Promise.race([ttsFetch(text, voice), new Promise(r => setTimeout(() => r(null), 15000))]);
     if (url) {
       const ok = await new Promise(res => {
         const p = TTS.player; let done = false;
