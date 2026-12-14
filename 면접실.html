@@ -104,12 +104,12 @@
 <body>
 <div class="hud">
   <div class="top">
-    <div class="badge" id="where">김포외고 · 입학 면접실</div>
+    <div class="badge" id="where">입학 면접실</div>
     <div class="tr"><button class="badge quit hidden" id="quit">면접 그만하기</button><div class="badge" id="clock">면접 시간 <b>10:00</b></div></div>
   </div>
   <div class="mission" id="mission">
     <div class="eyebrow">오늘의 미션</div>
-    <h1 id="mTitle">김포외고 개별 면접</h1>
+    <h1 id="mTitle">면접실을 준비하고 있어요…</h1>
     <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
     <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
     <label class="opt"><input type="checkbox" id="followOn" checked> 답을 듣고 꼬리질문 하기 (꼬리질문 답은 45초, 전체 시간과 따로)</label>
@@ -312,7 +312,7 @@ for (const x of [-2, 0, 2]) for (const z of [-2.8, -.4, 2]) {
 const banner = canvasTex(2048, 300, (g, w, h) => {
   g.fillStyle = '#16205a'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#c9a54a'; g.fillRect(0, h - 14, w, 6); g.fillRect(0, 8, w, 6);
-  const text = '2027학년도 김포외국어고등학교 입학전형 면접';
+  const text = '입학전형 면접';
   let size = 120; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`;
   while (g.measureText(text).width > w * .9 && size > 40) { size -= 4; g.font = `700 ${size}px Pretendard, "Malgun Gothic", sans-serif`; }
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1182,6 +1182,8 @@ $('#followOn').onchange = e => { R.useFollow = e.target.checked; };
 
 /* ---------- 시작 ---------- */
 if (TOKEN) {
+  // 앱이 이 기기에 저장해 둔 내 정보(학교·학과)를 먼저 써서, 처음부터 내 학교로 보이게
+  try { const c = JSON.parse(localStorage.getItem('iv_boot_' + TOKEN.split('.')[0]) || 'null'); if (c && c.profile) { R.boot = c; setMission(); } } catch (e) {}
   api('bootstrap').then(d => { R.boot = d; setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
   loadQuestions();
   ttsFetch(LINES.hello, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
