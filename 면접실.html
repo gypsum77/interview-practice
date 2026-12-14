@@ -37,6 +37,9 @@
   .cambtn button:hover{background:rgba(255,255,255,.16)}
   .qbox{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(660px,calc(100% - 520px));min-width:420px;background:rgba(11,16,32,.74);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px 14px;transition:opacity .4s}
   .qtop{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .qbox.notext{padding:10px 16px 8px}.qbox.notext .qtext,.qbox.notext .qlive{display:none}.qbox.notext .qrow{margin-top:8px}
+  #qShow{margin-left:6px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#dfe5f5;border-radius:999px;padding:3px 10px;font:600 11.5px Pretendard,sans-serif;cursor:pointer}
+  #qShow:hover{background:rgba(255,255,255,.18)}
   .qtop #qWho{color:#9db1ff}.qtop .muted{margin-left:auto;color:#aab3c8;font-weight:600}
   .tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(157,177,255,.16);color:#c9d4ff;border:1px solid rgba(157,177,255,.3)}
   .qtext{font-size:18px;font-weight:700;line-height:1.5;margin:8px 0 10px;letter-spacing:-.02em}
@@ -118,7 +121,7 @@
     <div class="cambtn"><button id="btnRecenter">정면 다시 맞추기</button><button id="btnMode">마우스로 보기</button></div>
   </div>
   <div class="qbox hidden" id="qbox">
-    <div class="qtop"><span id="qWho"></span><span class="tag" id="qType"></span><span class="muted" id="qNum"></span></div>
+    <div class="qtop"><span id="qWho"></span><span class="tag" id="qType"></span><span class="muted" id="qNum"></span><button id="qShow" type="button">질문 글 보기</button></div>
     <div class="qtext" id="qText"></div>
     <div class="qrow"><div class="tbar"><i id="tFill"></i></div><span id="tNum"></span><button id="qDone" disabled>답변 마치기</button></div>
     <div class="qstate" id="qState"></div>
@@ -1033,6 +1036,12 @@ function fallbackQuestions() {
 }
 
 /* ---------- 한 문항: 질문 듣기 → 답하기 ---------- */
+// 질문 글은 기본으로 숨긴다(면접관 얼굴을 가리지 않게, 실제 면접처럼 말로만). 켜 두면 기억한다
+const QT_KEY = 'iv_room_qtext';
+const qTextOn = () => localStorage.getItem(QT_KEY) === '1';
+function applyQText() { $('#qbox').classList.toggle('notext', !qTextOn()); $('#qShow').textContent = qTextOn() ? '질문 글 숨기기' : '질문 글 보기'; }
+$('#qShow').onclick = () => { localStorage.setItem(QT_KEY, qTextOn() ? '0' : '1'); applyQText(); };
+applyQText();
 function showQ(q, label) {
   $('#qbox').classList.remove('hidden');
   $('#qWho').textContent = PANEL[q._v]; $('#qType').textContent = q.type; $('#qNum').textContent = label;
