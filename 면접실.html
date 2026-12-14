@@ -906,7 +906,7 @@ const FORMATS = {
     rule: '구상 4분 → 면접실 답변 4분 · 공통 1(제시문형) + 개별 2 · 꼬리질문 거의 없음',
     style: '제시문형: (가)(나) 두 제시문(또는 간단한 표 자료)을 주고, 핵심 개념을 설명한 뒤 자기 입장이나 해결 방안을 근거와 함께 말하게 한다. 법·경제·사회윤리·인문 주제(예: 개인의 자유와 공동체, 넛지·프레이밍, 다수결의 한계).' },
   '안양외고': { prep: 300, nC: 2, nI: 2, total: 600, lim: { c: 180, i: 120 }, showIndiv: false, memoInRoom: false,
-    rule: '준비실 5분(공통질문지 보며 메모) → 면접실 · 공통 2(약 3분씩) + 개별 2(약 2분씩) · 꼬리질문 없음',
+    rule: '준비실 5분(공통질문지 보며 메모) → 면접실 · 공통 2(약 3분씩) + 개별 2(자소서, 약 2분씩) · 꼬리질문 없음', indivFrom: '자소서',
     style: '공통 1번은 그래프·표 자료 해석 + 부작용/해결책·적용 방안, 공통 2번은 사회 상황이나 대화문을 주고 문제 판단 + 해결 방안. 두 문항을 각각 따로 만든다.' },
 };
 const examFmt = () => { const p = R.boot && R.boot.profile; return (p && FORMATS[p.school]) || null; };
@@ -1087,7 +1087,7 @@ function loadQuestions() {
 }
 function loadExam(recent) {
   const F = examFmt(), want = F.nC + F.nI;
-  const req = { avoid: recent, nCommon: F.nC, nIndiv: F.nI, style: F.style };
+  const req = { avoid: recent, nCommon: F.nC, nIndiv: F.nI, style: F.style, indivFrom: F.indivFrom || '' };
   R.qsP = api('roomExam', req).catch(() => sleep(1500).then(() => api('roomExam', req))).then(d => {   // 한 번 실패하면 한 번 더
     const qs = [...(d.common || []).filter(c => c && c.q).map(c => ({ type: c.type || '공통', q: c.q, passage: c.passage || '', common: true })),
                 ...(d.indiv || []).filter(c => c && c.q).map(c => ({ type: c.type || '개별', q: c.q }))];
@@ -1104,7 +1104,8 @@ function examFallback(F) {          // 서버가 못 만들면: 학교 기출의
   const all = (R.boot && R.boot.questions) || [], mix = a => a.slice().sort(() => Math.random() - .5);
   const isC = q => /공통/.test(q.cat || '') && !/제시(된|되었)|제시문에 나온|\(가\)/.test(q.q);   // 제시문 없이는 답할 수 없는 기출 설명은 빼고
   const com = [...mix(all.filter(q => q.source === '기본 질문' && isC(q))), ...mix(all.filter(q => q.source === '학교 예상질문' && isC(q)))].slice(0, F.nC).map(q => ({ type: '공통', q: q.q, passage: '', common: true }));
-  const ind = mix(all.filter(q => /기본 질문|생기부 AI|자소서 AI/.test(q.source) && !/공통/.test(q.cat || ''))).slice(0, F.nI).map(q => ({ type: '개별', q: q.q }));
+  const okI = q => F.indivFrom === '자소서' ? (q.source === '자소서 AI' || (q.source === '기본 질문' && /자소서/.test(q.cat || ''))) : (/기본 질문|생기부 AI|자소서 AI/.test(q.source) && !/공통/.test(q.cat || ''));
+  const ind = mix(all.filter(okI)).slice(0, F.nI).map(q => ({ type: '개별', q: q.q }));
   while (ind.length < F.nI) ind.push({ type: '개별', q: '우리 학교와 이 학과에 지원한 동기를 말씀해 주세요.' });
   return [...com, ...ind];
 }
@@ -1121,7 +1122,7 @@ async function prepRoom() {
   $('#pSheet').innerHTML = `<div class="st">${new Date().getFullYear() + (new Date().getMonth() >= 6 ? 1 : 0)}학년도 ${esc(p.school)} 입학전형 면접 문제지</div>` +
     com.map((q, i) => `<h3>공통 문항 ${com.length > 1 ? i + 1 : ''}</h3>${q.passage ? `<div class="ps">${esc(q.passage)}</div>` : ''}<div class="pq">${esc(q.q)}</div>`).join('') +
     (F.showIndiv && ind.length ? `<h3>개별 문항</h3>` + ind.map((q, i) => `<div class="ind">${i + 1}. ${esc(q.q)}</div>`).join('') : '') +
-    (!F.showIndiv && ind.length ? `<h3>개별 문항</h3><div class="ind" style="color:#667">개별 문항 ${ind.length}개는 면접실에서 면접관이 자기소개서·생기부를 보고 물어요.</div>` : '');
+    (!F.showIndiv && ind.length ? `<h3>개별 문항</h3><div class="ind" style="color:#667">개별 문항 ${ind.length}개는 면접실에서 면접관이 ${F.indivFrom === '자소서' ? '자기소개서' : '자기소개서·생기부'}를 보고 물어요.</div>` : '');
   $('#pMemo').value = ''; $('#pMemo').focus();
   const t0 = Date.now(); let done = false; setTimeout(() => { $('#pDone').disabled = false; }, 1500);
   $('#pDone').onclick = () => { done = true; };
