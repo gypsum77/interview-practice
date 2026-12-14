@@ -852,15 +852,22 @@ async function speak(text, voice = 0) {
   return speakBrowser(text, voice);
 }
 
+/** 브라우저 한국어 목소리 고르기: 엣지의 'Natural' 목소리(SunHi·InJoon 등)가 있으면 먼저. 면접관 C(2)는 여자, A·B는 남자 목소리 */
+function koVoice(i) {
+  const ko = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+  const nat = ko.filter(v => /natural|neural|online/i.test(v.name)), pool = nat.length ? nat : ko;
+  const fem = /sunhi|jimin|seohyeon|yujin|soonbok|heami|yuna|female|선히|지민|서현|유진|순복|해미|유나/i;
+  const want = pool.filter(v => i === 2 ? fem.test(v.name) : !fem.test(v.name)), list = want.length ? want : pool;
+  return { v: list[i === 1 ? Math.min(1, list.length - 1) : 0] || null, nat: !!nat.length };
+}
 function speakBrowser(text, voice = 0) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !text) return res();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = [0.85, 0.75, 1.1][voice] || 0.85;
-    const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang));
-    const v = ko.find(v => /injoon|male|남/i.test(v.name)) || ko[0];
-    if (v) u.voice = v;
+    const kv = koVoice(voice);
+    u.lang = 'ko-KR'; u.rate = kv.nat ? 1 : 0.92; u.pitch = kv.nat ? 1 : ([0.85, 0.75, 1.1][voice] || 0.85);
+    if (kv.v) u.voice = kv.v;
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
     u.onend = fin; u.onerror = fin;
     setTimeout(fin, 1500 + text.length * 260);

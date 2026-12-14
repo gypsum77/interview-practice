@@ -746,12 +746,21 @@ function ttsFetch(text, voice, preset) {
   }
   return ttsCache.get(k);
 }
+/** 브라우저 한국어 목소리 고르기: 엣지의 'Natural' 목소리(SunHi·InJoon 등)가 있으면 먼저. 면접관 C(2)는 여자, A·B는 남자 목소리 */
+function koVoice(i) {
+  const ko = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+  const nat = ko.filter(v => /natural|neural|online/i.test(v.name)), pool = nat.length ? nat : ko;
+  const fem = /sunhi|jimin|seohyeon|yujin|soonbok|heami|yuna|female|선히|지민|서현|유진|순복|해미|유나/i;
+  const want = pool.filter(v => i === 2 ? fem.test(v.name) : !fem.test(v.name)), list = want.length ? want : pool;
+  return { v: list[i === 1 ? Math.min(1, list.length - 1) : 0] || null, nat: !!nat.length };
+}
 function browserSay(text, voice) {
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = .95; u.pitch = [.85, .75, 1.1][voice] || .85;
-    const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang)); if (ko[0]) u.voice = ko[0];
+    const kv = koVoice(voice);
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = kv.nat ? 1 : .95; u.pitch = kv.nat ? 1 : ([.85, .75, 1.1][voice] || .85);
+    if (kv.v) u.voice = kv.v;
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
     u.onend = fin; u.onerror = fin; setTimeout(fin, 1500 + text.length * 280); speechSynthesis.speak(u);
   });
@@ -1025,6 +1034,7 @@ if (TOKEN) {
   ttsFetch(LINES.hello, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
 }
 setMission();
+if (window.speechSynthesis) speechSynthesis.getVoices();   // 목소리 목록 미리 불러오기
 
 if (LITE) $('#hint').textContent = '화면을 손가락으로 밀어 면접관을 바라보세요';
 const clock = new THREE.Clock();
