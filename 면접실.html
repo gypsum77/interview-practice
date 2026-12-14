@@ -140,6 +140,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /* ---------- 기본 ---------- */
 // 휴대폰·태블릿(손가락 화면)은 가벼운 모드: 작은 그림, 빛 계산 줄이기, 손가락으로 보기 (주소에 ?lite 를 붙여도 됨)
@@ -160,8 +165,9 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
+let composer = null;   // PC 고화질(빛 번짐·구석 그늘)용. 휴대폰은 쓰지 않음
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 60);
-const fitView = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 64 : 50; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+const fitView = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 64 : 50; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight); };
 fitView(); addEventListener('resize', fitView);
 
 /* ---------- 재질 (캔버스로 만든 무늬) ---------- */
@@ -463,7 +469,7 @@ async function loadInterviewer(i) {
   o.scale.setScalar(.01);                       // cm → m
   const mats = {
     body: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_body_color.jpg', 1), normalMap: LITE ? null : tex(base + m.p + '_body_normal.jpg'), roughness: .78 }),
-    head: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_head_color.jpg', 1), normalMap: LITE ? null : tex(base + m.p + '_head_normal.jpg'), roughness: .62 }),
+    head: new THREE.MeshStandardMaterial({ map: tex(base + m.p + '_head_color_v2.jpg', 1), normalMap: LITE ? null : tex(base + m.p + '_head_normal.jpg'), roughness: .62 }),
     opacity: new THREE.MeshStandardMaterial({ map: tex(base + m.p + (LITE ? '_opacity_color_m.png' : '_opacity_color.png'), 1), transparent: false, alphaTest: .45, side: THREE.DoubleSide, roughness: .8 })
   };
   let mesh = null; const B = {};
@@ -499,10 +505,14 @@ async function loadInterviewer(i) {
     for (const s of ['L', 'R']) rotWorld(B[s + '_UpperArm'], _q.setFromAxisAngle(V(1, 0, 0), -Math.max(-.5, Math.min(.5, (deskY + .05 - wristY) * 1.6))));
   }
   const dict = mesh.morphTargetDictionary, idx = k => { const key = Object.keys(dict).find(x => x.endsWith(k)); return key === undefined ? -1 : dict[key]; };
-  const face = { jaw: idx('AK_25_JawOpen'), aa: idx('AA_VI_10_aa'), o: idx('AA_VI_13_O'), e: idx('AA_VI_11_E'), blink: idx('AU_45_Blink'), smileL: idx('AK_44_MouthSmileLeft'), smileR: idx('AK_45_MouthSmileRight') };
+  const face = { jaw: idx('AK_25_JawOpen'), aa: idx('AA_VI_10_aa'), o: idx('AA_VI_13_O'), e: idx('AA_VI_11_E'), blink: idx('AU_45_Blink'), smileL: idx('AK_44_MouthSmileLeft'), smileR: idx('AK_45_MouthSmileRight'),
+    browIn: idx('AK_03_BrowInnerUp'), browL: idx('AK_04_BrowOuterUpLeft'), browR: idx('AK_05_BrowOuterUpRight'), cheek: idx('AU_06_CheekRaiser'),
+    eyeL: idx('AU_61_EyesTurnLeft'), eyeR: idx('AU_62_EyesTurnRight'), eyeDown: idx('AU_64_EyesDown'), lid: idx('AU_41_LidDroop') };
+  const spine = B.Spine2 || B.Spine1 || B.Spine, restBones = [spine, B.R_UpperArm, B.R_Forearm, B.R_Hand, B.L_Forearm, B.L_Hand].filter(Boolean);
   const p = interviewers[i];
   p.g.visible = false;                          // 임시 인물 숨기기
-  Object.assign(p, { model: true, holder, mesh, B, face, neckQ: B.Neck.quaternion.clone(), headQ: B.Head.quaternion.clone(), nextBlink: 1 + Math.random() * 3, blinkT: -1, mouth: 0 });
+  Object.assign(p, { model: true, holder, mesh, B, face, neckQ: B.Neck.quaternion.clone(), headQ: B.Head.quaternion.clone(), nextBlink: 1 + Math.random() * 3, blinkT: -1, mouth: 0,
+    spine, rest: restBones.map(b => [b, b.quaternion.clone()]), act: 'student', actEnd: 0, nextNod: 2 + i, nodT: -9, gestT: -9, browT: -9, note: 0, other: (i + 1) % 3 });
 }
 Promise.all(MODELS.map((_, i) => loadInterviewer(i).catch(e => console.warn('면접관 모델을 못 불러옴', i, e)))).then(() => { window.modelsReady = true; });
 
@@ -512,6 +522,43 @@ const sun = new THREE.DirectionalLight('#fff4e2', 2.2);
 sun.position.set(7, 5, -1); sun.target.position.set(0, 0, -1.5); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 const fill = new THREE.PointLight('#fff1dc', 6, 9, 2); fill.position.set(0, 2.7, -1.6); scene.add(fill);
+const faceLight = new THREE.SpotLight('#fff1e2', 9, 9, .42, .9, 1.4);
+faceLight.position.set(0, 1.75, studentZ + .4); faceLight.target.position.set(0, 1.3, deskZ - .62); scene.add(faceLight, faceLight.target);
+/* PC 고화질: 창으로 들어오는 햇살 줄기, 실내 공기, 구석 그늘(GTAO), 밝은 곳 살짝 번짐 */
+if (!LITE) {
+  scene.fog = new THREE.FogExp2('#ece5da', .016);
+  const sd = sun.target.position.clone().sub(sun.position).normalize(), len = 4.6;
+  const shaftM = new THREE.ShaderMaterial({
+    uniforms: { col: { value: new THREE.Color('#fff2d6') }, op: { value: .085 } },
+    vertexShader: 'attribute float along; varying float vA; void main(){ vA = along; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 col; uniform float op; varying float vA; void main(){ float a = op * pow(1.0 - vA, 1.6) * smoothstep(0.0, 0.08, vA); gl_FragColor = vec4(col, a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false
+  });
+  const shafts = [];
+  for (const z of winZ) {
+    const x = W / 2 - .1, near = [[1.15, z - .86], [2.0, z - .86], [2.0, z + .86], [1.15, z + .86]].map(([y, zz]) => new THREE.Vector3(x, y, zz));
+    const far = near.map(v => v.clone().addScaledVector(sd, len));
+    const pos = [...near, ...far].flatMap(v => [v.x, v.y, v.z]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('along', new THREE.Float32BufferAttribute([0, 0, 0, 0, 1, 1, 1, 1], 1));
+    g.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
+    const m = new THREE.Mesh(g, shaftM); m.renderOrder = 5; scene.add(m); shafts.push(m);
+  }
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  try {
+    const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+    ao.blendIntensity = .85; ao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.4, thickness: 1, scale: 1, samples: 12 });
+    // 햇살 줄기는 빛일 뿐 물체가 아니니, 그늘 계산할 때는 숨긴다
+    const aoRender = ao.render.bind(ao);
+    ao.render = (...a) => { shafts.forEach(m => m.visible = false); aoRender(...a); shafts.forEach(m => m.visible = true); };
+    composer.addPass(ao);
+  } catch (e) { console.warn('구석 그늘 효과를 끔', e); }
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .16, .5, .93));
+  composer.addPass(new OutputPass());
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+}
 const fill2 = new THREE.PointLight('#fff1dc', 4, 9, 2); fill2.position.set(0, 2.7, 1.5); scene.add(fill2);
 
 /* ---------- 카메라 동선: 문 밖 → 문 열고 들어옴 → 의자로 걸어감 → 인사 → 착석 ---------- */
@@ -533,17 +580,57 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const lookAt = new THREE.Vector3().copy(LOOK.door);
 let seated = false, bob = 0;
 
+/* ---------- 소리 분위기: 교실 울림, 실내 웅웅거림, 노크·발소리·의자·종이 (파일 없이 만든다) ---------- */
+const SFX = {
+  ok: false,
+  init() {
+    if (this.ok) return; try {
+      const c = this.c = audioCtx(); this.ok = true;
+      // 교실 울림(짧은 잔향)
+      const n = Math.floor(c.sampleRate * .8), ir = c.createBuffer(2, n, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6) * (i < c.sampleRate * .01 ? 0 : 1); }
+      this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .2; this.rev.connect(rg).connect(c.destination);
+      this.white = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const w = this.white.getChannelData(0); for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
+    } catch (e) { this.ok = false; }
+  },
+  /** 걸러 낸 잡음 한 토막: 노크·발소리·종이 소리의 재료 */
+  burst({ dur = .08, type = 'lowpass', f = 400, f2 = null, q = 1, gain = .2, pan = 0, at = 0, rev = true }) {
+    if (!this.ok) return; const c = this.c, t0 = c.currentTime + at;
+    const s = c.createBufferSource(); s.buffer = this.white; s.loop = true;
+    const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur); fl.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain, t0 + Math.min(.01, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    let out = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+    s.connect(fl).connect(g); out.connect(c.destination); if (rev && this.rev) out.connect(this.rev);
+    s.start(t0, Math.random() * 2); s.stop(t0 + dur + .05);
+  },
+  room() {   // 실내 웅웅거림(환기·형광등)과 멀리서 나는 학교 소리
+    if (!this.ok || this.bed) return; const c = this.c;
+    const s = c.createBufferSource(); s.buffer = this.white; s.loop = true;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+    const g = c.createGain(); g.gain.value = .035; s.connect(lp).connect(g).connect(c.destination); s.start(); this.bed = s;
+    const far = () => { this.burst({ dur: 1.2 + Math.random() * 1.5, type: 'bandpass', f: 500 + Math.random() * 500, q: .8, gain: .006, pan: .7, rev: false }); this.farT = setTimeout(far, 3000 + Math.random() * 6000); };
+    far();
+  },
+  knock() { [0, .24, .48].forEach(at => { this.burst({ dur: .09, f: 380, q: 2, gain: .5, pan: .2, at }); }); },
+  steps(n, gap) { for (let k = 0; k < n; k++) this.burst({ dur: .07, f: 230, q: 1.2, gain: .22, pan: k % 2 ? .12 : -.12, at: k * gap / 1000 }); },
+  chair() { this.burst({ dur: .5, type: 'bandpass', f: 1100, f2: 450, q: 4, gain: .07 }); this.burst({ dur: .12, f: 200, gain: .25, at: .45 }); },
+  paper(pan) { for (let k = 0; k < 5; k++) this.burst({ dur: .04 + Math.random() * .05, type: 'highpass', f: 2600, q: .7, gain: .035, pan, at: k * .07 + Math.random() * .05 }); }
+};
+
 async function enterRoom() {
+  SFX.init(); SFX.room(); SFX.knock(); await sleep(700);
   $('#mission').classList.add('hidden');
   // 1) 노크하고 문 열기
   await sleep(300);
   await tween(1200, t => { doorPivot.rotation.y = -ease(t) * 1.45; });
   // 2) 문으로 들어오기
   const a = P.hall.clone(), l0 = lookAt.clone();
+  SFX.steps(5, 360);
   await tween(1800, t => { const e = ease(t); camera.position.lerpVectors(a, P.door, e); bob = Math.sin(t * Math.PI * 5) * .025 * (1 - Math.abs(2 * t - 1)); lookAt.lerpVectors(l0, LOOK.panel, e * .5); });
   // 3) 면접관을 바라보며 의자 앞까지
   const curve = new THREE.CatmullRomCurve3([P.door, P.turn, P.stand]);
   const l1 = lookAt.clone();
+  SFX.steps(8, 400);
   await tween(3200, t => { const e = ease(t); camera.position.copy(curve.getPoint(e)); bob = Math.sin(t * Math.PI * 8) * .025 * (1 - Math.abs(2 * t - 1)); lookAt.lerpVectors(l1, LOOK.panel, Math.min(1, e * 1.4)); });
   bob = 0;
   // 4) 인사 (고개 숙였다 들기)
@@ -553,6 +640,7 @@ async function enterRoom() {
   await tween(700, t => lookAt.lerpVectors(down, lp, ease(t)));
   // 5) 착석
   const s0 = camera.position.clone();
+  SFX.chair();
   await tween(1300, t => camera.position.lerpVectors(s0, P.sit, ease(t)));
   doorPivot.rotation.y = 0;
   seated = true;
@@ -652,36 +740,88 @@ window.gazeTarget = () => {
 let speaking = -1;
 window.setSpeaker = i => { speaking = i; turnTo(i); };
 
-/** 진짜 인물: 학생 쪽으로 고개, 숨쉬기, 눈 깜빡임, 말할 때 입 */
-window.mouthLevel = null;   // 0~1 (나중에 목소리 크기를 넣으면 실제 소리에 맞춰 움직임)
+/** 면접 분위기: 진행 코드가 바꾼다 (학생이 답하는 중인지, 누가 물었는지, 학생이 소리 내는 중인지, 웃는 때인지, 누가 메모 중인지) */
+const mood = { listening: false, asker: -1, studentTalk: false, smile: 0, memo: -1 };
+window.mood = mood;
+window.mouthLevel = null;   // 0~1 실제 목소리 크기
+const AX = { y: new THREE.Vector3(0, 1, 0), x: new THREE.Vector3(1, 0, 0), z: new THREE.Vector3(0, 0, 1) };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const pulse = (t, t0, dur) => { const k = (t - t0) / dur; return k > 0 && k < 1 ? Math.sin(k * Math.PI) : 0; };
+
+/** 몇 초마다 '지금 어디를 볼지/무엇을 할지' 고른다 */
+function pickAct(p, i, t) {
+  if (mood.memo === i) { if (p.act !== 'note') SFX.paper(seats[i] / 3); p.act = 'note'; return; }
+  if (t < p.actEnd) return;
+  const r = Math.random(); let a = 'student', dur = 2 + Math.random() * 3;
+  if (speaking >= 0 && speaking !== i) a = r < .7 ? 'speaker' : 'student';                       // 다른 면접관이 말하면 그쪽을 봄
+  else if (speaking === i) { dur = 1.4 + Math.random() * 1.8; if (Math.random() < .5) p.gestT = t; } // 말하면서 손짓
+  else if (mood.listening) {
+    if (i === mood.asker) a = r < .1 ? 'note' : 'student';                                       // 물어본 사람은 주로 학생을 봄
+    else a = r < .38 ? 'note' : r < .5 ? 'other' : 'student';                                   // 나머지는 메모하거나 옆 사람과 눈짓
+    if (a === 'note') dur = 2.5 + Math.random() * 3.5; if (a === 'other') dur = 1 + Math.random();
+  } else a = r < .2 ? 'other' : r < .3 ? 'note' : 'student';
+  if (a === 'note' && p.act !== 'note' && Math.random() < .7) SFX.paper(seats[i] / 3);
+  p.act = a; p.actEnd = t + dur; p.other = [0, 1, 2].filter(k => k !== i)[Math.random() < .5 ? 0 : 1];
+}
+const headPos = k => { const q = interviewers[k]; return q && q.model ? q.B.Head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(seats[k], 1.3, deskZ - .62); };
+
+/** 진짜 인물: 바라보기, 끄덕임, 메모, 손짓, 눈썹·눈동자, 숨쉬기, 깜빡임, 입 */
 function animateModel(p, i, t) {
-  const { B, face, mesh } = p, inf = mesh.morphTargetInfluences;
-  // 고개: 기본 자세로 되돌린 뒤 학생 쪽으로 조금
-  B.Neck.quaternion.copy(p.neckQ); B.Head.quaternion.copy(p.headQ);
-  const hp = B.Head.getWorldPosition(new THREE.Vector3()), to = camera.position.clone().sub(hp);
-  const yaw = Math.atan2(to.x, to.z), pitch = Math.atan2(to.y, Math.hypot(to.x, to.z));
-  p.yaw = (p.yaw ?? yaw) + (yaw - (p.yaw ?? yaw)) * .05;
+  const { B, face, mesh } = p, inf = mesh.morphTargetInfluences, set = (k, v) => { if (face[k] >= 0) inf[face[k]] = v; };
+  pickAct(p, i, t);
   const talk = speaking === i;
-  rotWorld(B.Neck, _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw * .45));
-  rotWorld(B.Head, _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw * .35));
-  const nod = Math.sin(t * .7 + i * 2) * .02 + (talk ? Math.sin(t * 2.4) * .025 : 0);
-  rotWorld(B.Head, _q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch * .5 + nod));
-  // 숨쉬기
-  p.holder.position.y += Math.sin(t * 1.4 + i) * .00004;
-  // 눈 깜빡임
-  if (face.blink >= 0) {
-    if (p.blinkT < 0 && t > p.nextBlink) p.blinkT = t;
-    let b = 0; if (p.blinkT >= 0) { const k = (t - p.blinkT) / .16; b = k < 1 ? Math.sin(k * Math.PI) : 0; if (k >= 1) { p.blinkT = -1; p.nextBlink = t + 2 + Math.random() * 4; } }
-    inf[face.blink] = b;
+  // 쉬는 자세로 되돌리기 (부모 뼈부터)
+  p.rest.forEach(([b, q]) => b.quaternion.copy(q));
+  B.Neck.quaternion.copy(p.neckQ); B.Head.quaternion.copy(p.headQ);
+  // 메모 정도(0~1)를 부드럽게
+  p.note += ((p.act === 'note' ? 1 : 0) - p.note) * .05;
+  // 몸: 메모할 땐 살짝 앞으로, 숨쉬기
+  rotWorld(p.spine, _q.setFromAxisAngle(AX.x, .08 * p.note + Math.sin(t * 1.4 + i) * .006));
+  // 바라볼 곳
+  const hp = B.Head.getWorldPosition(new THREE.Vector3());
+  let tgt = camera.position;
+  if (p.act === 'speaker' && speaking >= 0) tgt = headPos(speaking);
+  else if (p.act === 'other') tgt = headPos(p.other);
+  else if (p.act === 'note') tgt = hp.clone().add(new THREE.Vector3(.05, -.6, .38));
+  const to = tgt.clone().sub(hp), wy = Math.atan2(to.x, to.z), wp = Math.atan2(to.y, Math.hypot(to.x, to.z));
+  p.yaw = (p.yaw ?? wy) + (wy - (p.yaw ?? wy)) * .06;
+  p.pitch = (p.pitch ?? wp) + (wp - (p.pitch ?? wp)) * .06;
+  // 끄덕임: 학생이 말하는 동안 가끔 (물어본 사람이 더 자주)
+  if (mood.listening && mood.studentTalk && p.act !== 'note' && t > p.nextNod) {
+    p.nodT = t; p.nextNod = t + (i === mood.asker ? 2.5 : 4) + Math.random() * 4;
+    if (Math.random() < .35) p.browT = t + .3;
   }
+  const nod = pulse(t, p.nodT, .75) * .13 + pulse(t, p.nodT + .7, .6) * .06 * (p.nodT % 2 > 1 ? 1 : 0);
+  rotWorld(B.Neck, _q.setFromAxisAngle(AX.y, p.yaw * .45));
+  rotWorld(B.Head, _q.setFromAxisAngle(AX.y, p.yaw * .35));
+  rotWorld(B.Head, _q.setFromAxisAngle(AX.x, -p.pitch * (p.act === 'note' ? .75 : .5) + nod + Math.sin(t * .7 + i * 2) * .015 + (talk ? Math.sin(t * 2.4) * .03 : 0)));
+  if (talk) rotWorld(B.Head, _q.setFromAxisAngle(AX.z, Math.sin(t * .9 + i) * .045));            // 말할 때 고개 살짝 기울임
+  // 손: 말하면서 오른손을 들어 설명하는 손짓
+  if (B.R_Forearm) {
+    const g = pulse(t, p.gestT, 1.7);
+    if (g) { rotWorld(B.R_Forearm, _q.setFromAxisAngle(AX.x, -.5 * g)); rotWorld(B.R_Forearm, _q.setFromAxisAngle(AX.y, -.3 * g)); }
+    // 메모: 펜 끄적이듯 손을 작게 움직임
+    if (p.note > .05) { rotWorld(B.R_Forearm, _q.setFromAxisAngle(AX.y, Math.sin(t * 6.5 + i) * .06 * p.note)); if (B.R_Hand) rotWorld(B.R_Hand, _q.setFromAxisAngle(AX.x, Math.sin(t * 14) * .1 * p.note)); }
+  }
+  if (B.L_Hand && talk) rotWorld(B.L_Hand, _q.setFromAxisAngle(AX.z, Math.sin(t * 1.7) * .08));
+  // 눈동자: 고개보다 먼저 목표를 봄
+  const dy = wy - p.yaw;
+  set('eyeL', clamp01(dy * 2.2)); set('eyeR', clamp01(-dy * 2.2)); set('eyeDown', clamp01(p.note * .7 + Math.max(0, -wp - .1) * .4));
+  // 깜빡임
+  if (p.blinkT < 0 && t > p.nextBlink) p.blinkT = t;
+  let bl = 0; if (p.blinkT >= 0) { const k = (t - p.blinkT) / .16; bl = k < 1 ? Math.sin(k * Math.PI) : 0; if (k >= 1) { p.blinkT = -1; p.nextBlink = t + 2 + Math.random() * 4; } }
+  set('blink', Math.max(bl, p.note * .25)); set('lid', .16);   // 눈을 부릅뜬 느낌이 없게 눈꺼풀을 조금 내림
   // 입: 말하는 사람만. 소리 크기가 없으면 말하는 듯한 리듬으로
   let lv = 0;
   if (talk) lv = window.mouthLevel ?? Math.max(0, Math.sin(t * 11) * .5 + Math.sin(t * 7.3) * .3 + .2);
   p.mouth += (lv - p.mouth) * .35;
-  if (face.jaw >= 0) inf[face.jaw] = p.mouth * .45;
-  if (face.aa >= 0) inf[face.aa] = p.mouth * .55;
-  if (face.o >= 0) inf[face.o] = talk ? Math.max(0, Math.sin(t * 5.1)) * p.mouth * .4 : 0;
-  if (face.smileL >= 0) { inf[face.smileL] = .12; inf[face.smileR] = .12; }   // 부드러운 표정
+  set('jaw', p.mouth * .45); set('aa', p.mouth * .55); set('o', talk ? Math.max(0, Math.sin(t * 5.1)) * p.mouth * .4 : 0);
+  // 눈썹: 말할 때 힘줄 곳에서 올라가고, 들으며 '음?' 할 때 살짝
+  const brow = (talk ? clamp01(p.mouth - .45) * .9 : 0) + pulse(t, p.browT, 1.2) * .45;
+  set('browIn', brow * .7); set('browL', brow * .5); set('browR', brow * .5);
+  // 미소: 기본은 부드럽게, 인사할 때와 끄덕일 때 조금 더
+  const sm = .12 + mood.smile * .38 + pulse(t, p.nodT, 1.4) * .12;
+  set('smileL', sm); set('smileR', sm); set('cheek', .1 + mood.smile * .3 + pulse(t, p.nodT, 1.4) * .08);
 }
 
 const $ = s => document.querySelector(s);
@@ -777,7 +917,9 @@ async function say(text, voice, waitMs = 30000) {
       const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const buf = await ctx.decodeAudioData(u8.buffer);
       const src = ctx.createBufferSource(); src.buffer = buf;
-      const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(ctx.destination);
+      const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      let vo = an; if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = (seats[voice] || 0) / 3.5; an.connect(pn); vo = pn; }
+      vo.connect(ctx.destination); if (SFX.ok && SFX.rev) vo.connect(SFX.rev);
       const arr = new Float32Array(an.fftSize); let playing = true;
       const loop = () => { if (!playing) return; an.getFloatTimeDomainData(arr); let s = 0; for (const x of arr) s += x * x; window.mouthLevel = Math.min(1, Math.max(0, (Math.sqrt(s / arr.length) - .008) * 9)); requestAnimationFrame(loop); };
       curSrc = src;
@@ -903,7 +1045,7 @@ async function ask(q, label, limit, budgetLeft) {
   ttsFetch(q.q, q._v).then(() => { if ($('#qText').textContent === q.q && !answering) $('#qState').textContent = `${PANEL[q._v]}가 묻습니다`; });
   await say(q.q, q._v);
   if (R.quit) return null;
-  answering = true;
+  answering = true; mood.listening = true; mood.asker = q._v;
   $('#qState').textContent = '답하는 중 · 다 말하면 [답변 마치기]';
   const recog = makeRecognizer((f, it) => { $('#qLive').textContent = (f + it).slice(-80); });
   recog && recog.start();
@@ -917,11 +1059,11 @@ async function ask(q, label, limit, budgetLeft) {
     $('#tFill').style.background = limit - sec < 10 ? '#f04438' : '#9db1ff';
     $('#tNum').textContent = fmt(limit - sec);
     if (budgetLeft !== null) $('#clock').innerHTML = `남은 시간 <b>${fmt(budgetLeft - sec)}</b>`;
-    const lv = micLevel(); if (lv > -60) levels.push(lv);
+    const lv = micLevel(); if (lv > -60) levels.push(lv); mood.studentTalk = lv > -48;
     if (sec >= limit) break;
     await sleep(100);
   }
-  $('#qDone').disabled = true; answering = false;
+  $('#qDone').disabled = true; answering = false; mood.listening = false; mood.studentTalk = false;
   const seconds = Math.min(limit, Math.round((Date.now() - t0) / 1000));
   const blob = await rec.stop(), answer = recog ? await recog.stop() : '';
   const g = GZ; GZ = null;
@@ -937,7 +1079,7 @@ async function runInterview() {
   const qs = await Promise.race([R.qsP, quitP]);
   if (R.quit) return finish();
   await sleep(500);
-  await say(LINES.hello, 1);
+  mood.smile = 1; await say(LINES.hello, 1); mood.smile = 0;
   ttsFetch(LINES.bye, 1);
   let budget = RULE.total;
   for (let i = 0; i < qs.length; i++) {
@@ -953,7 +1095,9 @@ async function runInterview() {
       const fqP = Promise.race([api('followUp', { type: qs[i].type, question: qs[i].q, answer: r.answer, voice: qs[i]._v }), sleep(45000).then(() => null), quitP.then(() => null)]).catch(() => null);
       await say(LINES.ok, qs[i]._v, 4000);
       $('#qState').textContent = `${PANEL[qs[i]._v]}가 답변을 메모하고 있어요…`;
+      mood.memo = qs[i]._v;
       const fq = await fqP;
+      mood.memo = -1;
       if (R.quit) break;
       if (fq && fq.q) {
         if (fq.ttsErr && /429/.test(fq.ttsErr)) ttsFull = true;
@@ -965,7 +1109,7 @@ async function runInterview() {
     }
   }
   $('#qbox').classList.add('hidden');
-  if (!R.quit) await say(LINES.bye, 1);
+  if (!R.quit) { mood.smile = 1; await say(LINES.bye, 1); }
   finish();
 }
 function finish() {
@@ -1062,7 +1206,7 @@ renderer.setAnimationLoop(() => {
     camera.position.y += bob * .3;
     camera.lookAt(lookAt);
   }
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
 });
 
 // 캡처·시험용: 주소 끝에 #seated 를 붙이면 바로 앉은 화면
