@@ -1161,8 +1161,9 @@ async function prepRoom() {
   $('#mission').classList.add('hidden'); $('#prep').classList.add('on');
   $('#pTitle').textContent = `${p.school} 구상실`; $('#pRule').textContent = F.rule;
   $('#pLeft').textContent = fmt(F.prep);
-  const qs = await Promise.race([R.qsP, quitP]);
+  let qs = await Promise.race([R.qsP, quitP]);
   if (R.quit) { $('#prep').classList.remove('on'); return; }
+  if (!qs || !qs.length) qs = examFallback(F);   // 학교 정보를 받지 못해 질문 요청이 시작되지 않은 경우
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const com = qs.filter(q => q.common), ind = qs.filter(q => !q.common);
   $('#pSheet').innerHTML = `<div class="st">${new Date().getFullYear() + (new Date().getMonth() >= 6 ? 1 : 0)}학년도 ${esc(p.school)} 입학전형 면접 문제지</div>` +
@@ -1261,7 +1262,7 @@ async function runInterview() {
   R.started = true; R.results = []; applyQText();
   $('#qState').textContent = ''; 
   if (!R.qs) { $('#qbox').classList.remove('hidden'); $('#qText').textContent = ''; $('#qWho').textContent = ''; $('#qType').textContent = ''; $('#qNum').textContent = ''; $('#qState').textContent = '면접관이 서류를 확인하고 있어요…'; }
-  const qs = await Promise.race([R.qsP, quitP]);
+  const qs = (await Promise.race([R.qsP, quitP])) || [];
   if (R.quit) return finish();
   await sleep(500);
   mood.smile = 1; await say(LINES.hello, 1); mood.smile = 0;
