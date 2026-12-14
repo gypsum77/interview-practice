@@ -17,7 +17,7 @@
   .tr{display:flex;gap:8px;align-items:center}
   .quit{color:#fff;cursor:pointer;font-family:inherit;background:rgba(180,35,24,.55);border-color:rgba(253,162,155,.4)}
   .quit:hover{background:rgba(180,35,24,.8)}
-  .mission{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 40px));background:rgba(11,16,32,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);transition:opacity .5s}
+  .mission{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100% - 40px));max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:rgba(11,16,32,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);transition:opacity .5s}
   .mission .eyebrow{font-size:13px;color:#9db1ff;font-weight:700}
   .mission h1{margin:6px 0 4px;font-size:26px;letter-spacing:-.03em}
   .mission p{margin:0 0 16px;color:#c8cfe0;font-size:14px;line-height:1.6}
@@ -52,6 +52,15 @@
   .qlive{font-size:12.5px;color:#8f9ab3;margin-top:2px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .opt{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#c8cfe0;margin:-6px 0 16px;cursor:pointer}
   .opt input{width:16px;height:16px;accent-color:#9db1ff}
+  .qsheet{margin:0 0 16px;border:1px solid rgba(157,177,255,.22);background:rgba(157,177,255,.07);border-radius:14px;padding:12px 14px 8px}
+  .qsh{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+  .qsh b{font-size:13px;color:#c9d4ff;letter-spacing:-.01em}
+  .qsh span{margin-left:auto;font-size:11.5px;color:#aab3c8;font-weight:600}
+  .qi{display:flex;gap:9px;padding:9px 0;border-top:1px solid rgba(255,255,255,.09)}
+  .qi:first-child{border-top:0}
+  .qi .tag{flex:none;margin-top:1px;font-size:11px;padding:2px 7px}
+  .qi .qt{font-size:14px;line-height:1.55;font-weight:600;color:#eef1f8;letter-spacing:-.01em;word-break:keep-all}
+  .qwait{display:flex;align-items:center;font-size:12.5px;color:#c8cfe0;line-height:1.5;padding:6px 0 8px}
   .res{position:fixed;inset:0;background:rgba(7,10,22,.72);backdrop-filter:blur(6px);display:flex;justify-content:center;overflow:auto;transition:opacity .5s}
   .rin{width:min(760px,calc(100% - 40px));margin:40px 0;background:#fff;color:#1d2939;border-radius:20px;padding:26px 26px 20px;height:max-content}
   .rin h1{margin:0;font-size:24px;letter-spacing:-.03em}.rin>p{color:#667085;margin:6px 0 16px}
@@ -76,6 +85,10 @@
     .mission{padding:20px 18px 16px;width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box}
     .mission h1{font-size:22px}.mission p{font-size:13px}
     .grid3 b{font-size:19px}.grid3 div{padding:9px 4px}
+    .qsheet{padding:10px 11px 6px;border-radius:12px}
+    .qi{padding:7px 0;gap:7px}
+    .qi .qt{font-size:13px;line-height:1.5}
+    .qi .tag{font-size:10.5px;padding:1px 6px}
     .qbox{left:8px;right:8px;transform:none;width:auto;min-width:0;bottom:max(8px,env(safe-area-inset-bottom));padding:12px 13px 10px;border-radius:14px}
     .qtext{font-size:15.5px;margin:6px 0 8px;max-height:30vh;overflow:auto}
     #qDone{padding:11px 14px}
@@ -136,6 +149,10 @@
     <div class="eyebrow">오늘의 미션</div>
     <h1 id="mTitle">면접실을 준비하고 있어요…</h1>
     <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
+    <div class="qsheet" id="qSheet" style="display:none">
+      <div class="qsh"><b>오늘의 문제지</b><span id="qSheetNote">불러오는 중</span></div>
+      <div id="qSheetList"><div class="qwait"><span class="spin"></span>문제지를 불러오고 있어요…</div></div>
+    </div>
     <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
     <label class="opt" id="examOptL" style="display:none"><input type="checkbox" id="examOn" checked> <span id="examOptT">실제 면접 방식으로 (구상실 → 면접실)</span></label>
     <label class="opt" id="followOptL"><input type="checkbox" id="followOn" checked> 답을 듣고 꼬리질문 하기 (꼬리질문 답은 45초, 전체 시간과 따로)</label>
@@ -896,10 +913,11 @@ async function api(action, body = {}) {
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const RULE = { n: 3, answer: 90, follow: 45, total: 270 };
+const Q_WAIT = 12000;   // 문제지를 이만큼 기다려도 안 오면 미리 준비된 질문으로 바로 넘어간다
 const PANEL = ['면접관 A', '면접관 B', '면접관 C'];
 const LINES = { hello: '안녕하세요. 자리에 앉으세요. 지금부터 면접을 시작하겠습니다.', bye: '수고하셨습니다. 이것으로 면접을 마치겠습니다.', ok: '네, 잘 들었습니다.' };
 const recentKey = 'iv_room_recent_' + TOKEN.split('.')[0];
-const R = { boot: null, qs: null, qsErr: null, results: [], useFollow: true, started: false, exam: false, memo: '' };
+const R = { boot: null, qs: null, qsErr: null, qsLoading: false, qsPrepared: false, results: [], useFollow: true, started: false, exam: false, memo: '' };
 /* 학교별 실제 면접 방식 (학교자료의 '2단계 면접 방식' 정리). 여기 없는 학교는 연습 방식(3문항·꼬리질문) */
 const FORMATS = {
   '성남외고': { prep: 240, nC: 1, nI: 2, total: 240, lim: { c: 240, i: 240 }, showIndiv: true, memoInRoom: false,
@@ -1041,7 +1059,7 @@ function setMission() {
     $('#where').textContent = `${p.school} · 입학 면접실`;
     drawBanner(p.school);
   }
-  $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요.' + (LITE ? '<br><small>📱 휴대폰은 가벼운 화질로 보여요. 화면을 밀면 시선이 움직이고, 세로 화면에서는 말하는 면접관 쪽으로 저절로 돌아가요. 와이파이에서 여는 게 좋아요(처음 약 9MB).</small>' : '') + (SR ? '' : '<br><small>⚠️ 이 브라우저는 받아쓰기를 못 해서 답 글자가 저장되지 않아요. 안드로이드는 크롬, 아이폰은 사파리를 써 주세요.</small>');
+  $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 아래 <b>오늘의 문제지</b>를 먼저 읽고 답을 구상한 뒤 <b>면접실 입장</b>을 누르세요.' + (LITE ? '<br><small>📱 휴대폰은 가벼운 화질로 보여요. 화면을 밀면 시선이 움직이고, 세로 화면에서는 말하는 면접관 쪽으로 저절로 돌아가요. 와이파이에서 여는 게 좋아요(처음 약 9MB).</small>' : '') + (SR ? '' : '<br><small>⚠️ 이 브라우저는 받아쓰기를 못 해서 답 글자가 저장되지 않아요. 안드로이드는 크롬, 아이폰은 사파리를 써 주세요.</small>');
   const F = examFmt();
   $('#examOptL').style.display = F ? '' : 'none';
   R.exam = !!F && localStorage.getItem(EXAM_KEY) !== '0'; $('#examOn').checked = R.exam;
@@ -1056,6 +1074,24 @@ function setMission() {
     $('#clock').innerHTML = `면접 시간 <b>${fmt(RULE.total)}</b>`;
   }
   if (p && !R.qsP) loadQuestions();
+  renderQSheet();
+}
+/** 연습 방식(실제 방식이 아닌 학교)에서는 입장 전 화면에 오늘의 문제지를 글로 먼저 보여 준다 */
+function renderQSheet() {
+  const box = $('#qSheet'); if (!box) return;
+  if (!TOKEN || R.exam) { box.style.display = 'none'; return; }   // 실제 방식은 구상실(#prep)에서 문제지를 본다
+  box.style.display = '';
+  const note = $('#qSheetNote'), list = $('#qSheetList');
+  if (R.qs && R.qs.length) {
+    note.textContent = (R.qsPrepared ? '미리 준비된 ' : '') + `${R.qs.length}문항 · 답변 ${RULE.answer}초`;
+    list.innerHTML = R.qs.map((q, i) => `<div class="qi"><span class="tag">${i + 1}. ${esc(q.type || '질문')}</span><div class="qt">${esc(q.q)}</div></div>`).join('');
+  } else if (R.qsLoading || !R.qsErr) {   // 아직 받기 전(학교 정보를 먼저 받는 중)도 같은 안내
+    note.textContent = '불러오는 중';
+    list.innerHTML = '<div class="qwait"><span class="spin"></span>문제지를 불러오고 있어요…</div>';
+  } else {
+    note.textContent = '';
+    list.innerHTML = '<div class="qwait">문제지를 아직 받지 못했어요. 면접실에 들어가면 준비된 질문으로 시작해요.</div>';
+  }
 }
 function drawBanner(school) {
   const full = String(school).replace(/외고$/, '외국어고등학교').replace(/과고$/, '과학고등학교').replace(/국제고$/, '국제고등학교');
@@ -1069,36 +1105,46 @@ function drawBanner(school) {
   banner.needsUpdate = true;
 }
 
-/* ---------- 질문 준비: 서버가 새로 만든 3개, 실패하면 앱 질문 목록에서 ---------- */
+/* ---------- 질문 준비: 서버가 새로 만든 3개(최대 12초), 늦거나 실패하면 앱 질문 목록에서 ---------- */
 function loadQuestions() {
   const recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
-  R.qs = null; R.qsErr = null;
+  R.qs = null; R.qsErr = null; R.qsLoading = true; R.qsPrepared = false;
+  renderQSheet();
   if (R.exam) return loadExam(recent);
-  R.qsP = api('roomQuestions', { avoid: recent }).then(d => {
-    const qs = (d.questions || []).filter(q => q && q.q).slice(0, RULE.n);
-    if (qs.length < RULE.n) throw new Error('질문이 모자라요');
-    localStorage.setItem(recentKey, JSON.stringify([...qs.map(q => q.q), ...recent].slice(0, 15)));
-    return qs;
-  }).catch(e => { R.qsErr = e.message; return fallbackQuestions(); }).then(qs => {
-    const v = [0, 1, 2].sort(() => Math.random() - .5);     // 면접관 A·B·C가 한 문항씩
-    qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
-    R.qs = qs; return qs;
-  });
+  R.qsP = Promise.race([
+    api('roomQuestions', { avoid: recent }).then(d => {
+      const qs = (d.questions || []).filter(q => q && q.q).slice(0, RULE.n);
+      if (qs.length < RULE.n) throw new Error('질문이 모자라요');
+      localStorage.setItem(recentKey, JSON.stringify([...qs.map(q => q.q), ...recent].slice(0, 15)));
+      return qs;
+    }),
+    lateQuestions()
+  ]).catch(e => { R.qsErr = e.message; R.qsPrepared = true; return fallbackQuestions(); })   // 12초 넘김·실패 → 즉시 대체
+    .then(qs => {
+      const v = [0, 1, 2].sort(() => Math.random() - .5);     // 면접관 A·B·C가 한 문항씩
+      qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
+      R.qs = qs; R.qsLoading = false; renderQSheet(); return qs;
+    });
 }
+/** 문제지를 12초까지만 기다린다 (그 뒤에는 준비된 질문으로) */
+const lateQuestions = () => sleep(Q_WAIT).then(() => { throw new Error('문제지를 늦게 받아 미리 준비된 질문으로 시작해요'); });
 function loadExam(recent) {
   const F = examFmt(), want = F.nC + F.nI;
   const req = { avoid: recent, nCommon: F.nC, nIndiv: F.nI, style: F.style, indivFrom: F.indivFrom || '' };
-  R.qsP = api('roomExam', req).catch(() => sleep(1500).then(() => api('roomExam', req))).then(d => {   // 한 번 실패하면 한 번 더
+  const fresh = api('roomExam', req).catch(() => sleep(1500).then(() => api('roomExam', req))).then(d => {   // 한 번 실패하면 한 번 더
     const qs = [...(d.common || []).filter(c => c && c.q).map(c => ({ type: c.type || '공통', q: c.q, passage: c.passage || '', common: true })),
                 ...(d.indiv || []).filter(c => c && c.q).map(c => ({ type: c.type || '개별', q: c.q }))];
     if (qs.length < want) throw new Error('문항이 모자라요');
     localStorage.setItem(recentKey, JSON.stringify([...qs.map(q => q.q), ...recent].slice(0, 15)));
     return qs;
-  }).catch(e => { R.qsErr = e.message; return examFallback(F); }).then(qs => {
-    const v = [0, 1, 2].sort(() => Math.random() - .5);
-    qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
-    R.qs = qs; return qs;
   });
+  R.qsP = Promise.race([fresh, lateQuestions()])
+    .catch(e => { R.qsErr = e.message; R.qsPrepared = true; return examFallback(F); })
+    .then(qs => {
+      const v = [0, 1, 2].sort(() => Math.random() - .5);
+      qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
+      R.qs = qs; R.qsLoading = false; renderQSheet(); return qs;
+    });
 }
 function examFallback(F) {          // 서버가 못 만들면: 학교 기출의 공통문항 + 개별(기본·생기부·자소서) 질문으로
   const all = (R.boot && R.boot.questions) || [], mix = a => a.slice().sort(() => Math.random() - .5);
@@ -1122,7 +1168,8 @@ async function prepRoom() {
   $('#pSheet').innerHTML = `<div class="st">${new Date().getFullYear() + (new Date().getMonth() >= 6 ? 1 : 0)}학년도 ${esc(p.school)} 입학전형 면접 문제지</div>` +
     com.map((q, i) => `<h3>공통 문항 ${com.length > 1 ? i + 1 : ''}</h3>${q.passage ? `<div class="ps">${esc(q.passage)}</div>` : ''}<div class="pq">${esc(q.q)}</div>`).join('') +
     (F.showIndiv && ind.length ? `<h3>개별 문항</h3>` + ind.map((q, i) => `<div class="ind">${i + 1}. ${esc(q.q)}</div>`).join('') : '') +
-    (!F.showIndiv && ind.length ? `<h3>개별 문항</h3><div class="ind" style="color:#667">개별 문항 ${ind.length}개는 면접실에서 면접관이 ${F.indivFrom === '자소서' ? '자기소개서' : '자기소개서·생기부'}를 보고 물어요.</div>` : '');
+    (!F.showIndiv && ind.length ? `<h3>개별 문항</h3><div class="ind" style="color:#667">개별 문항 ${ind.length}개는 면접실에서 면접관이 ${F.indivFrom === '자소서' ? '자기소개서' : '자기소개서·생기부'}를 보고 물어요.</div>` : '') +
+    (R.qsErr ? `<div style="margin-top:16px;font:600 12.5px Pretendard,sans-serif;color:#8a6d3b">서버가 새 문제를 늦게 준비해, 미리 저장된 질문으로 냈어요.</div>` : '');
   $('#pMemo').value = ''; $('#pMemo').focus();
   const t0 = Date.now(); let done = false; setTimeout(() => { $('#pDone').disabled = false; }, 1500);
   $('#pDone').onclick = () => { done = true; };
@@ -1137,13 +1184,30 @@ async function prepRoom() {
   $('#prep').classList.remove('on');
 }
 function fallbackQuestions() {
-  const all = (R.boot && R.boot.questions) || [], pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  const saeng = all.filter(q => q.source === '생기부 AI'), common = all.filter(q => q.source !== '생기부 AI');
-  const out = [];
-  const a = pick(saeng); if (a) out.push({ type: '생기부', q: a.q });
-  const b = pick(saeng.filter(q => q !== a)); if (b) out.push({ type: '자소서', q: b.q });
-  out.push({ type: '사회 이슈', q: '인공지능 번역이 발달한 시대에도 외국어를 직접 배워야 한다고 생각하나요? 그 까닭을 말씀해 주세요.' });
-  while (out.length < RULE.n) { const c = pick(common); out.unshift({ type: '공통', q: c ? c.q : '우리 학교에 지원한 동기를 말씀해 주세요.' }); }
+  // 앱이 저장해 둔 질문에서 생기부·자소서·공통/사회이슈를 고르게 3개 (질문이 적어도 멈추지 않게)
+  const all = ((R.boot && R.boot.questions) || []).filter(q => q && q.q);
+  const pick = arr => arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+  const by = re => all.filter(q => re.test(q.source || ''));
+  const saeng = by(/생기부/), jaso = by(/자소서/), basic = by(/기본/), common = by(/공통|사회/), school = by(/학교/);
+  const used = new Set(), out = [];
+  const take = (type, pool) => {
+    const q = pick((pool || []).filter(x => x && x.q && !used.has(x.q)));
+    if (!q) return false;
+    used.add(q.q); out.push({ type, q: q.q }); return true;
+  };
+  take('생기부', saeng.length ? saeng : basic.filter(q => /생기부/.test(q.cat || '')));
+  if (!take('자소서', jaso)) take('자소서', basic.filter(q => /자소서/.test(q.cat || '')));
+  if (!take('사회 이슈', common)) take('공통', basic.filter(q => /공통/.test(q.cat || '')).length ? basic.filter(q => /공통/.test(q.cat || '')) : school);
+  if (out.length < RULE.n) take('공통', basic.length ? basic : all);
+  if (out.length < RULE.n) take('생기부', all);
+  if (out.length < RULE.n) take('공통', all);
+  // 질문이 하나도 없는 새 계정이면 기본 문항으로
+  const defaults = [
+    { type: '생기부', q: '고등학교 생활에서 가장 뜻깊었던 활동과, 그 활동에서 배운 점을 말씀해 주세요.' },
+    { type: '자소서', q: '자기소개서에 적은 지원 동기를 조금 더 구체적으로 말씀해 주세요.' },
+    { type: '사회 이슈', q: '인공지능 번역이 발달한 시대에도 외국어를 직접 배워야 한다고 생각하나요? 그 까닭을 말씀해 주세요.' }
+  ];
+  for (const d of defaults) { if (out.length >= RULE.n) break; if (!used.has(d.q)) { used.add(d.q); out.push(d); } }
   return out.slice(0, RULE.n);
 }
 
@@ -1296,12 +1360,20 @@ $('#followOn').onchange = e => { R.useFollow = e.target.checked; };
 $('#examOn').onchange = e => { localStorage.setItem(EXAM_KEY, e.target.checked ? '1' : '0'); R.qsP = null; setMission(); applyQText(); };
 
 /* ---------- 시작 ---------- */
+const bootKey = TOKEN ? 'iv_boot_' + TOKEN.split('.')[0] : '';
+let bootCached = false;
+function refreshBoot() {
+  return api('bootstrap').then(d => { const had = !!R.boot; R.boot = d; if (had && R.qsP) { const e = R.exam; setMission(); if (e !== R.exam) { R.qsP = null; setMission(); } } else setMission(); })
+    .catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); if (bootKey) localStorage.removeItem(bootKey); location.reload(); } });
+}
 if (TOKEN) {
   // 앱이 이 기기에 저장해 둔 내 정보(학교·학과)를 먼저 써서, 처음부터 내 학교로 보이게
-  try { const c = JSON.parse(localStorage.getItem('iv_boot_' + TOKEN.split('.')[0]) || 'null'); if (c && c.profile) { R.boot = c; setMission(); } } catch (e) {}
-  api('bootstrap').then(d => { const had = !!R.boot; R.boot = d; if (had && R.qsP) { const e = R.exam; setMission(); if (e !== R.exam) { R.qsP = null; setMission(); } } else setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
-  // 질문은 setMission에서 학교(실제 방식 여부)를 안 뒤에 받는다
+  try { const c = JSON.parse(localStorage.getItem(bootKey) || 'null'); if (c && c.profile) { R.boot = c; bootCached = true; setMission(); } } catch (e) {}
   ttsFetch(LINES.hello, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
+  // 질문은 setMission에서 학교(실제 방식 여부)를 안 뒤에 받는다. 저장된 학교가 있으면 문제지를 먼저 받고,
+  // bootstrap은 그 뒤에 하나씩 보내 동시 요청으로 느려지지 않게 한다 (저장된 학교가 없을 때만 먼저 받는다)
+  if (bootCached && R.qsP) R.qsP.then(() => refreshBoot(), () => refreshBoot());
+  else refreshBoot();
 }
 setMission();
 if (window.speechSynthesis) speechSynthesis.getVoices();   // 목소리 목록 미리 불러오기
