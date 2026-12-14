@@ -93,6 +93,31 @@
   .lite .cam{display:none}
   .fade{position:fixed;inset:0;background:#000;pointer-events:none;transition:opacity 1.2s}
   .hidden{opacity:0;pointer-events:none}
+  /* 구상실 */
+  .prep{position:absolute;inset:0;z-index:20;display:none;background:rgba(14,18,30,.9);backdrop-filter:blur(6px);pointer-events:auto;overflow:auto}
+  .prep.on{display:block}
+  .prep .wrap{max-width:1180px;margin:0 auto;padding:22px 22px 30px;box-sizing:border-box}
+  .prep .bar{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .prep .bar h2{margin:0;font-size:21px;letter-spacing:-.02em}
+  .prep .bar .rule{color:#aab3c8;font-size:13px}
+  .prep .bar .left{margin-left:auto;font:800 26px Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+  .prep .bar .left.warn{color:#ff8a80}
+  .prep .ptb{height:5px;border-radius:5px;background:rgba(255,255,255,.12);margin-bottom:16px;overflow:hidden}.prep .ptb i{display:block;height:100%;width:100%;background:#9db1ff;transition:width .9s linear}
+  .prep .cols{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
+  .prep .sheet{background:#fbf8f1;color:#1d2433;border-radius:6px;padding:26px 28px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-family:"Noto Serif KR","Batang",serif}
+  .prep .sheet .st{font:800 17px Pretendard,sans-serif;text-align:center;border-bottom:2px solid #1d2433;padding-bottom:10px;margin-bottom:16px}
+  .prep .sheet h3{font:800 15px Pretendard,sans-serif;margin:18px 0 8px;color:#16205a}
+  .prep .sheet .ps{white-space:pre-wrap;line-height:1.85;font-size:15.5px;border:1px solid #c9c2b2;background:#fff;padding:14px 16px;border-radius:4px}
+  .prep .sheet .pq{font:700 15.5px/1.7 Pretendard,sans-serif;margin-top:10px}
+  .prep .sheet .ind{font:600 15px/1.7 Pretendard,sans-serif;margin:6px 0}
+  .prep .memo{position:sticky;top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px}
+  .prep .memo b{font-size:14px}.prep .memo small{display:block;color:#aab3c8;margin:3px 0 8px;line-height:1.5}
+  .prep textarea{width:100%;box-sizing:border-box;min-height:330px;resize:vertical;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#fffef8;color:#1d2433;padding:12px;font:15px/1.7 Pretendard,sans-serif}
+  .prep .done{margin-top:12px}
+  .prep .wait{padding:60px 0;text-align:center;color:#c8cfe0}
+  .memoBox{position:absolute;right:18px;top:64px;width:min(320px,40vw);max-height:46vh;overflow:auto;background:#fffef8;color:#1d2433;border-radius:12px;padding:12px 14px;font:14px/1.6 Pretendard,sans-serif;white-space:pre-wrap;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:6;pointer-events:auto}
+  .memoBtn{display:none}
+  @media (max-width:860px){ .prep .cols{grid-template-columns:1fr} .prep .sheet{padding:18px 16px} .prep textarea{min-height:180px} .prep .memo{position:static} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -112,7 +137,8 @@
     <h1 id="mTitle">면접실을 준비하고 있어요…</h1>
     <p id="mDesc">면접관 3명 앞에서 질문에 답해요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요. 고개를 살짝 돌리면 시선이 따라가요.</p>
     <div class="grid3"><div><b id="mQ">4</b><span>문항</span></div><div><b id="mA">90초</b><span>한 답변</span></div><div><b id="mT">10분</b><span>전체 시간</span></div></div>
-    <label class="opt"><input type="checkbox" id="followOn" checked> 답을 듣고 꼬리질문 하기 (꼬리질문 답은 45초, 전체 시간과 따로)</label>
+    <label class="opt" id="examOptL" style="display:none"><input type="checkbox" id="examOn" checked> <span id="examOptT">실제 면접 방식으로 (구상실 → 면접실)</span></label>
+    <label class="opt" id="followOptL"><input type="checkbox" id="followOn" checked> 답을 듣고 꼬리질문 하기 (꼬리질문 답은 45초, 전체 시간과 따로)</label>
     <button class="go" id="enter">면접실 입장</button>
   </div>
   <div class="cam hidden" id="camBox">
@@ -127,6 +153,16 @@
     <div class="qstate" id="qState"></div>
     <div class="qlive" id="qLive"></div>
   </div>
+  <div class="prep" id="prep"><div class="wrap">
+    <div class="bar"><h2 id="pTitle">구상실</h2><span class="rule" id="pRule"></span><span class="left" id="pLeft">--:--</span></div>
+    <div class="ptb"><i id="pFill"></i></div>
+    <div class="cols">
+      <div class="sheet" id="pSheet"><div class="wait"><span class="spin"></span> 문제지를 받고 있어요…</div></div>
+      <div class="memo"><b>구상 메모</b><small id="pMemoHint">핵심어만 적어요: 결론 → 이유 → 해결책</small><textarea id="pMemo" placeholder="여기에 메모하세요"></textarea>
+        <button class="go done" id="pDone" disabled>구상 마치고 면접실로 가기</button></div>
+    </div>
+  </div></div>
+  <div class="memoBox hidden" id="memoBox"></div>
   <div class="hint hidden" id="hint">마우스를 움직이거나 고개를 살짝 돌려 면접관을 바라보세요</div>
 </div>
 <div class="fade" id="fade" style="opacity:0"></div>
@@ -836,6 +872,7 @@ $('#enter').onclick = async () => {                          // 버튼을 누른
   if (!micStream) { $('#enter').disabled = false; $('#enter').textContent = '마이크를 허락한 뒤 다시 눌러 주세요'; return; }
   if (LITE) { if (vs) vs.getTracks().forEach(t => t.stop()); } else Head.start(vs);
   $('#quit').classList.remove('hidden');
+  if (R.exam) { await prepRoom(); if (R.quit) return finish(); }
   await enterRoom();
   runInterview();
 };
@@ -862,7 +899,18 @@ const RULE = { n: 3, answer: 90, follow: 45, total: 270 };
 const PANEL = ['면접관 A', '면접관 B', '면접관 C'];
 const LINES = { hello: '안녕하세요. 자리에 앉으세요. 지금부터 면접을 시작하겠습니다.', bye: '수고하셨습니다. 이것으로 면접을 마치겠습니다.', ok: '네, 잘 들었습니다.' };
 const recentKey = 'iv_room_recent_' + TOKEN.split('.')[0];
-const R = { boot: null, qs: null, qsErr: null, results: [], useFollow: true, started: false };
+const R = { boot: null, qs: null, qsErr: null, results: [], useFollow: true, started: false, exam: false, memo: '' };
+/* 학교별 실제 면접 방식 (학교자료의 '2단계 면접 방식' 정리). 여기 없는 학교는 연습 방식(3문항·꼬리질문) */
+const FORMATS = {
+  '성남외고': { prep: 240, nC: 1, nI: 2, total: 240, lim: { c: 240, i: 240 }, showIndiv: true, memoInRoom: false,
+    rule: '구상 4분 → 면접실 답변 4분 · 공통 1(제시문형) + 개별 2 · 꼬리질문 거의 없음',
+    style: '제시문형: (가)(나) 두 제시문(또는 간단한 표 자료)을 주고, 핵심 개념을 설명한 뒤 자기 입장이나 해결 방안을 근거와 함께 말하게 한다. 법·경제·사회윤리·인문 주제(예: 개인의 자유와 공동체, 넛지·프레이밍, 다수결의 한계).' },
+  '안양외고': { prep: 300, nC: 2, nI: 2, total: 600, lim: { c: 180, i: 120 }, showIndiv: false, memoInRoom: false,
+    rule: '준비실 5분(공통질문지 보며 메모) → 면접실 · 공통 2(약 3분씩) + 개별 2(약 2분씩) · 꼬리질문 없음',
+    style: '공통 1번은 그래프·표 자료 해석 + 부작용/해결책·적용 방안, 공통 2번은 사회 상황이나 대화문을 주고 문제 판단 + 해결 방안. 두 문항을 각각 따로 만든다.' },
+};
+const examFmt = () => { const p = R.boot && R.boot.profile; return (p && FORMATS[p.school]) || null; };
+const EXAM_KEY = 'iv_room_exam';
 let answering = false, quitRes; const quitP = new Promise(r => { quitRes = r; });
 const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -994,8 +1042,20 @@ function setMission() {
     drawBanner(p.school);
   }
   $('#mDesc').innerHTML = '면접관 3명이 <b>생기부 · 자소서 · 사회 이슈</b>를 한 문항씩 물어요. 들어올 때마다 새 질문이에요. 문을 열고 들어가 인사한 뒤 자리에 앉으면 시작돼요.' + (LITE ? '<br><small>📱 휴대폰은 가벼운 화질로 보여요. 화면을 밀면 시선이 움직이고, 세로 화면에서는 말하는 면접관 쪽으로 저절로 돌아가요. 와이파이에서 여는 게 좋아요(처음 약 9MB).</small>' : '') + (SR ? '' : '<br><small>⚠️ 이 브라우저는 받아쓰기를 못 해서 답 글자가 저장되지 않아요. 안드로이드는 크롬, 아이폰은 사파리를 써 주세요.</small>');
-  $('#mQ').textContent = RULE.n; $('#mA').textContent = RULE.answer + '초'; $('#mT').textContent = fmt(RULE.total);
-  $('#clock').innerHTML = `면접 시간 <b>${fmt(RULE.total)}</b>`;
+  const F = examFmt();
+  $('#examOptL').style.display = F ? '' : 'none';
+  R.exam = !!F && localStorage.getItem(EXAM_KEY) !== '0'; $('#examOn').checked = R.exam;
+  if (F) $('#examOptT').textContent = `실제 ${p.school} 방식으로 (구상실 ${F.prep / 60}분 → 면접실)`;
+  $('#followOptL').style.display = R.exam ? 'none' : '';
+  if (R.exam) {
+    $('#mDesc').innerHTML = `<b>${p.school} 실제 방식</b>이에요. ${F.rule}.<br>먼저 <b>구상실</b>에서 문제지를 읽고 메모하며 구상한 뒤, 시간이 끝나면 면접실로 들어가요. 면접실에는 메모를 가져갈 수 없어요.`;
+    $('#mQ').textContent = F.nC + F.nI; $('#mA').textContent = F.prep / 60 + '분'; $('#mA').nextElementSibling.textContent = '구상 시간'; $('#mT').textContent = fmt(F.total);
+    $('#clock').innerHTML = `면접 시간 <b>${fmt(F.total)}</b>`;
+  } else {
+    $('#mQ').textContent = RULE.n; $('#mA').textContent = RULE.answer + '초'; $('#mA').nextElementSibling.textContent = '한 답변'; $('#mT').textContent = fmt(RULE.total);
+    $('#clock').innerHTML = `면접 시간 <b>${fmt(RULE.total)}</b>`;
+  }
+  if (p && !R.qsP) loadQuestions();
 }
 function drawBanner(school) {
   const full = String(school).replace(/외고$/, '외국어고등학교').replace(/과고$/, '과학고등학교').replace(/국제고$/, '국제고등학교');
@@ -1013,6 +1073,7 @@ function drawBanner(school) {
 function loadQuestions() {
   const recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
   R.qs = null; R.qsErr = null;
+  if (R.exam) return loadExam(recent);
   R.qsP = api('roomQuestions', { avoid: recent }).then(d => {
     const qs = (d.questions || []).filter(q => q && q.q).slice(0, RULE.n);
     if (qs.length < RULE.n) throw new Error('질문이 모자라요');
@@ -1023,6 +1084,56 @@ function loadQuestions() {
     qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
     R.qs = qs; return qs;
   });
+}
+function loadExam(recent) {
+  const F = examFmt(), want = F.nC + F.nI;
+  const req = { avoid: recent, nCommon: F.nC, nIndiv: F.nI, style: F.style };
+  R.qsP = api('roomExam', req).catch(() => sleep(1500).then(() => api('roomExam', req))).then(d => {   // 한 번 실패하면 한 번 더
+    const qs = [...(d.common || []).filter(c => c && c.q).map(c => ({ type: c.type || '공통', q: c.q, passage: c.passage || '', common: true })),
+                ...(d.indiv || []).filter(c => c && c.q).map(c => ({ type: c.type || '개별', q: c.q }))];
+    if (qs.length < want) throw new Error('문항이 모자라요');
+    localStorage.setItem(recentKey, JSON.stringify([...qs.map(q => q.q), ...recent].slice(0, 15)));
+    return qs;
+  }).catch(e => { R.qsErr = e.message; return examFallback(F); }).then(qs => {
+    const v = [0, 1, 2].sort(() => Math.random() - .5);
+    qs.forEach((q, i) => { q._v = v[i % 3]; ttsFetch(q.q, q._v); });
+    R.qs = qs; return qs;
+  });
+}
+function examFallback(F) {          // 서버가 못 만들면: 학교 기출의 공통문항 + 개별(기본·생기부·자소서) 질문으로
+  const all = (R.boot && R.boot.questions) || [], mix = a => a.slice().sort(() => Math.random() - .5);
+  const isC = q => /공통/.test(q.cat || '') && !/제시(된|되었)|제시문에 나온|\(가\)/.test(q.q);   // 제시문 없이는 답할 수 없는 기출 설명은 빼고
+  const com = [...mix(all.filter(q => q.source === '기본 질문' && isC(q))), ...mix(all.filter(q => q.source === '학교 예상질문' && isC(q)))].slice(0, F.nC).map(q => ({ type: '공통', q: q.q, passage: '', common: true }));
+  const ind = mix(all.filter(q => /기본 질문|생기부 AI|자소서 AI/.test(q.source) && !/공통/.test(q.cat || ''))).slice(0, F.nI).map(q => ({ type: '개별', q: q.q }));
+  while (ind.length < F.nI) ind.push({ type: '개별', q: '우리 학교와 이 학과에 지원한 동기를 말씀해 주세요.' });
+  return [...com, ...ind];
+}
+/* 구상실: 문제지를 읽고 메모하며 구상 → 시간이 끝나거나 버튼을 누르면 면접실로 */
+async function prepRoom() {
+  const F = examFmt(), p = R.boot.profile;
+  $('#mission').classList.add('hidden'); $('#prep').classList.add('on');
+  $('#pTitle').textContent = `${p.school} 구상실`; $('#pRule').textContent = F.rule;
+  $('#pLeft').textContent = fmt(F.prep);
+  const qs = await Promise.race([R.qsP, quitP]);
+  if (R.quit) { $('#prep').classList.remove('on'); return; }
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const com = qs.filter(q => q.common), ind = qs.filter(q => !q.common);
+  $('#pSheet').innerHTML = `<div class="st">${new Date().getFullYear() + (new Date().getMonth() >= 6 ? 1 : 0)}학년도 ${esc(p.school)} 입학전형 면접 문제지</div>` +
+    com.map((q, i) => `<h3>공통 문항 ${com.length > 1 ? i + 1 : ''}</h3>${q.passage ? `<div class="ps">${esc(q.passage)}</div>` : ''}<div class="pq">${esc(q.q)}</div>`).join('') +
+    (F.showIndiv && ind.length ? `<h3>개별 문항</h3>` + ind.map((q, i) => `<div class="ind">${i + 1}. ${esc(q.q)}</div>`).join('') : '') +
+    (!F.showIndiv && ind.length ? `<h3>개별 문항</h3><div class="ind" style="color:#667">개별 문항 ${ind.length}개는 면접실에서 면접관이 자기소개서·생기부를 보고 물어요.</div>` : '');
+  $('#pMemo').value = ''; $('#pMemo').focus();
+  const t0 = Date.now(); let done = false; setTimeout(() => { $('#pDone').disabled = false; }, 1500);
+  $('#pDone').onclick = () => { done = true; };
+  while (!done && !R.quit) {
+    const left = F.prep - (Date.now() - t0) / 1000;
+    if (left <= 0) break;
+    $('#pLeft').textContent = fmt(left); $('#pLeft').classList.toggle('warn', left < 30);
+    $('#pFill').style.width = (left / F.prep * 100) + '%';
+    await sleep(250);
+  }
+  R.memo = $('#pMemo').value.trim();
+  $('#prep').classList.remove('on');
 }
 function fallbackQuestions() {
   const all = (R.boot && R.boot.questions) || [], pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -1038,7 +1149,7 @@ function fallbackQuestions() {
 /* ---------- 한 문항: 질문 듣기 → 답하기 ---------- */
 // 질문 글은 기본으로 숨긴다(면접관 얼굴을 가리지 않게, 실제 면접처럼 말로만). 켜 두면 기억한다
 const QT_KEY = 'iv_room_qtext';
-const qTextOn = () => localStorage.getItem(QT_KEY) === '1';
+const qTextOn = () => R.exam ? localStorage.getItem(QT_KEY) !== '0' : localStorage.getItem(QT_KEY) === '1';   // 실제 방식은 책상 위 질문지처럼 기본으로 보이게
 function applyQText() { $('#qbox').classList.toggle('notext', !qTextOn()); $('#qShow').textContent = qTextOn() ? '질문 글 숨기기' : '질문 글 보기'; }
 $('#qShow').onclick = () => { localStorage.setItem(QT_KEY, qTextOn() ? '0' : '1'); applyQText(); };
 applyQText();
@@ -1082,7 +1193,7 @@ async function ask(q, label, limit, budgetLeft) {
 }
 
 async function runInterview() {
-  R.started = true; R.results = [];
+  R.started = true; R.results = []; applyQText();
   $('#qState').textContent = ''; 
   if (!R.qs) { $('#qbox').classList.remove('hidden'); $('#qText').textContent = ''; $('#qWho').textContent = ''; $('#qType').textContent = ''; $('#qNum').textContent = ''; $('#qState').textContent = '면접관이 서류를 확인하고 있어요…'; }
   const qs = await Promise.race([R.qsP, quitP]);
@@ -1090,15 +1201,17 @@ async function runInterview() {
   await sleep(500);
   mood.smile = 1; await say(LINES.hello, 1); mood.smile = 0;
   ttsFetch(LINES.bye, 1);
-  let budget = RULE.total;
+  const F = R.exam ? examFmt() : null;
+  let budget = F ? F.total : RULE.total;
   for (let i = 0; i < qs.length; i++) {
     if (budget <= 0 || R.quit) break;
-    const r = await ask(qs[i], `${i + 1}/${qs.length}`, Math.min(RULE.answer, budget), budget);
+    const lim = F ? (qs[i].common ? F.lim.c : F.lim.i) : RULE.answer;
+    const r = await ask(qs[i], `${qs[i].common ? '공통' : F ? '개별' : ''} ${i + 1}/${qs.length}`.trim(), Math.min(lim, budget), budget);
     if (!r) break;
     budget -= r.seconds; if (r.seconds >= 3 || r.answer) R.results.push(r);
     if (R.quit) break;
     $('#clock').innerHTML = `남은 시간 <b>${fmt(budget)}</b>`;
-    if (R.useFollow) {
+    if (R.useFollow && !R.exam) {
       $('#qLive').textContent = ''; $('#qState').textContent = '';
       // 꼬리질문은 글부터 받고(빠른 모델), 그동안 면접관이 "네, 잘 들었습니다." 하고 메모한다
       const fqP = Promise.race([api('followUp', { type: qs[i].type, question: qs[i].q, answer: r.answer, voice: qs[i]._v }), sleep(45000).then(() => null), quitP.then(() => null)]).catch(() => null);
@@ -1179,13 +1292,14 @@ function showResults() {
 }
 $('#rAgain').onclick = () => location.reload();
 $('#followOn').onchange = e => { R.useFollow = e.target.checked; };
+$('#examOn').onchange = e => { localStorage.setItem(EXAM_KEY, e.target.checked ? '1' : '0'); R.qsP = null; setMission(); applyQText(); };
 
 /* ---------- 시작 ---------- */
 if (TOKEN) {
   // 앱이 이 기기에 저장해 둔 내 정보(학교·학과)를 먼저 써서, 처음부터 내 학교로 보이게
   try { const c = JSON.parse(localStorage.getItem('iv_boot_' + TOKEN.split('.')[0]) || 'null'); if (c && c.profile) { R.boot = c; setMission(); } } catch (e) {}
-  api('bootstrap').then(d => { R.boot = d; setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
-  loadQuestions();
+  api('bootstrap').then(d => { const had = !!R.boot; R.boot = d; if (had && R.qsP) { const e = R.exam; setMission(); if (e !== R.exam) { R.qsP = null; setMission(); } } else setMission(); }).catch(e => { if (/로그인/.test(e.message)) { localStorage.removeItem('iv_token'); location.reload(); } });
+  // 질문은 setMission에서 학교(실제 방식 여부)를 안 뒤에 받는다
   ttsFetch(LINES.hello, 1); [0, 1, 2].forEach(v => ttsFetch(LINES.ok, v));
 }
 setMission();
