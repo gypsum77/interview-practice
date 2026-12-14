@@ -537,12 +537,15 @@ function renderHome() {
   $('#btnRandom').onclick = () => { const pool = qs.filter(q => st[q.id] !== 'ok'); const list = pool.length ? pool : qs; runSession([list[Math.floor(Math.random() * list.length)]], 'single'); };
   $('#btnAsk').onclick = () => runSession([{ id: 'ask_' + Date.now(), q: '', cat: '직접 질문', source: '직접 말한 질문', custom: true }], 'single');
 
-  const srcs = ['전체', ...new Set(qs.map(q => SRC_SHORT[q.source] || q.source))];
-  $('#qFilter').innerHTML = srcs.map(s => `<button class="chip ${s === S.filter ? 'on' : ''}" data-f="${esc(s)}">${esc(s)}</button>`).join('');
+  // 칸은 늘 같은 순서로 보여 준다 (질문이 0개여도 생기부·자소서 칸은 남겨서 '아직 없음'을 알 수 있게)
+  const have = new Set(qs.map(q => SRC_SHORT[q.source] || q.source));
+  const srcs = ['전체', ...['학교', '생기부', '자소서', '학교 AI', '공통'].filter(s => have.has(s) || s === '생기부' || s === '자소서'), ...[...have].filter(s => !['학교', '생기부', '자소서', '학교 AI', '공통'].includes(s))];
+  const cnt = s => s === '전체' ? qs.length : qs.filter(q => (SRC_SHORT[q.source] || q.source) === s).length;
+  $('#qFilter').innerHTML = srcs.map(s => `<button class="chip ${s === S.filter ? 'on' : ''}" data-f="${esc(s)}">${esc(s)} <span style="opacity:.6">${cnt(s)}</span></button>`).join('');
   $('#qFilter').querySelectorAll('button').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderHome(); });
   const shown = qs.map((q, i) => ({ q, i })).filter(x => S.filter === '전체' || (SRC_SHORT[x.q.source] || x.q.source) === S.filter);
   $('#qCount').textContent = shown.length + '개';
-  $('#qGrid').innerHTML = shown.map(({ q, i }) => `<button class="qcell ${st[q.id] || ''}" data-i="${i}" title="${esc(q.q)}"><span class="dot"></span><b>${i + 1}</b>${esc(shortLabel(q))}</button>`).join('') || '<p class="muted">아직 질문이 없어요.</p>';
+  $('#qGrid').innerHTML = shown.map(({ q, i }) => `<button class="qcell ${st[q.id] || ''}" data-i="${i}" title="${esc(q.q)}"><span class="dot"></span><b>${i + 1}</b>${esc(shortLabel(q))}</button>`).join('') || `<p class="muted">${S.filter === '생기부' ? '아직 생기부 질문이 없어요. 선생님이 학생 폴더의 \'생기부\'에 파일을 넣고, 알고 들어가기 → 자료에서 \'자료 다시 읽고 질문 새로 만들기\'를 누르면 생겨요.' : S.filter === '자소서' ? '아직 자소서 질문이 없어요. 학생 폴더의 \'자기소개서_기타\'에 파일을 넣고 자료를 다시 읽으면 생겨요.' : '아직 질문이 없어요.'}</p>`;
   $('#qGrid').querySelectorAll('button').forEach(b => b.onclick = () => openQuestion(+b.dataset.i));
   renderToday();
   renderSettings();
