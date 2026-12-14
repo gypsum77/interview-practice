@@ -511,8 +511,8 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   scrollTo(0, 0);
 });
 
-const SRC_CLASS = { '학교 예상질문': 's1', '생기부 AI': 's2', '자소서 AI': 's2', '학교자료 AI': 's4', '공통질문': 's3' };
-const SRC_SHORT = { '학교 예상질문': '학교', '생기부 AI': '생기부', '자소서 AI': '자소서', '학교자료 AI': '학교 AI', '공통질문': '공통' };
+const SRC_CLASS = { '학교 예상질문': 's1', '기본 질문': 's1', '생기부 AI': 's2', '자소서 AI': 's2', '학교자료 AI': 's4', '공통질문': 's3' };
+const SRC_SHORT = { '학교 예상질문': '학교', '기본 질문': '기본', '생기부 AI': '생기부', '자소서 AI': '자소서', '학교자료 AI': '학교 AI', '공통질문': '공통' };
 
 function questions() { return S.data?.questions || []; }
 
@@ -539,7 +539,7 @@ function renderHome() {
 
   // 칸은 늘 같은 순서로 보여 준다 (질문이 0개여도 생기부·자소서 칸은 남겨서 '아직 없음'을 알 수 있게)
   const have = new Set(qs.map(q => SRC_SHORT[q.source] || q.source));
-  const srcs = ['전체', ...['학교', '생기부', '자소서', '학교 AI', '공통'].filter(s => have.has(s) || s === '생기부' || s === '자소서'), ...[...have].filter(s => !['학교', '생기부', '자소서', '학교 AI', '공통'].includes(s))];
+  const srcs = ['전체', ...['기본', '학교', '생기부', '자소서', '학교 AI', '공통'].filter(s => have.has(s) || s === '생기부' || s === '자소서'), ...[...have].filter(s => !['기본', '학교', '생기부', '자소서', '학교 AI', '공통'].includes(s))];
   const cnt = s => s === '전체' ? qs.length : qs.filter(q => (SRC_SHORT[q.source] || q.source) === s).length;
   $('#qFilter').innerHTML = srcs.map(s => `<button class="chip ${s === S.filter ? 'on' : ''}" data-f="${esc(s)}">${esc(s)} <span style="opacity:.6">${cnt(s)}</span></button>`).join('');
   $('#qFilter').querySelectorAll('button').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderHome(); });
